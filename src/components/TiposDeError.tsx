@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, BookOpen, BookOpenText, CheckCheck, CircleHelp, ClipboardList, Coffee, Hand, Highlighter, Hourglass,
+  ArrowRight, BookOpen, ChevronDown, BookOpenText, CheckCheck, CircleHelp, ClipboardList, Coffee, Hand, Highlighter, Hourglass,
   Lightbulb, ListX, MessageCircle, PenLine, RefreshCw, Repeat, Ruler, ScanSearch, Search, SkipForward, Table, Target,
   Timer, Wind, type LucideIcon,
 } from 'lucide-react'
@@ -20,40 +20,40 @@ interface Recomendacion { icono: LucideIcon; titulo: string; texto: string }
 const RECOMENDACIONES: Record<string, { practica: Recomendacion[]; examen: Recomendacion[] }> = {
   'Error cognitivo': {
     practica: [
-      { icono: BookOpen, titulo: 'Repasa el tema desde la base', texto: 'Busca la definición o la fórmula y copia en tu cuaderno un ejemplo resuelto paso a paso.' },
-      { icono: PenLine, titulo: 'Aprende de cada error', texto: 'Lee la explicación de la opción correcta y anota en una frase qué idea te faltó.' },
-      { icono: Repeat, titulo: 'Practica en bloque', texto: 'Haz ejercicios seguidos del mismo componente hasta acertar 4 de 5.' },
-      { icono: MessageCircle, titulo: 'Explícaselo a alguien', texto: 'Si puedes explicar el tema en voz alta sin mirar, ya lo entendiste.' },
+      { icono: BookOpen, titulo: 'Repasa el tema desde la base', texto: 'Cuando una idea no está clara, practicar más ejercicios no ayuda mucho. Busca la definición o la fórmula del tema, mira un ejemplo resuelto y cópialo paso a paso en tu cuaderno, diciendo en voz baja qué haces en cada paso.' },
+      { icono: PenLine, titulo: 'Aprende de cada error', texto: 'Después de fallar, lee la explicación completa de la opción correcta y escribe en una frase qué idea te faltó, por ejemplo: «el área se multiplica, no se suma». Ese cuaderno de errores es lo mejor para repasar antes del examen.' },
+      { icono: Repeat, titulo: 'Practica en bloque', texto: 'Elige un componente y haz ejercicios seguidos de ese mismo tema. Cuando aciertes 4 de 5 seguidos, cambia de tema. Así la idea se fija antes de mezclarla con otras.' },
+      { icono: MessageCircle, titulo: 'Explícaselo a alguien', texto: 'Intenta explicarle el tema a un compañero o a alguien de tu casa sin mirar el cuaderno. Si te trabas, ahí está lo que te falta repasar.' },
     ],
     examen: [
-      { icono: SkipForward, titulo: 'Empieza por lo que sabes', texto: 'Si una pregunta te bloquea, déjala para el final y sigue con las demás.' },
-      { icono: ListX, titulo: 'Descarta lo imposible', texto: 'Elimina las opciones que no cumplen los datos; así aumentas la probabilidad de acertar.' },
-      { icono: Table, titulo: 'Usa lo que te dan', texto: 'Muchas veces la tabla, la gráfica o el texto traen el dato que necesitas.' },
+      { icono: SkipForward, titulo: 'Empieza por lo que sabes', texto: 'En el examen todas las preguntas valen lo mismo. Si una te bloquea más de un par de minutos, márcala, sigue con las que sí sabes y vuelve a ella al final con más calma.' },
+      { icono: ListX, titulo: 'Descarta lo imposible', texto: 'Aunque no sepas el procedimiento, casi siempre puedes descartar opciones que no tienen sentido con los datos: un valor negativo, un porcentaje mayor a 100 o una unidad que no corresponde. Entre dos opciones tienes más probabilidad que entre cuatro.' },
+      { icono: Table, titulo: 'Usa lo que te dan', texto: 'Antes de pensar en fórmulas, mira bien la tabla, la gráfica o el texto. Muchas preguntas del Saber traen ahí el dato o la pista que necesitas.' },
     ],
   },
   'Error de hábito': {
     practica: [
-      { icono: ClipboardList, titulo: 'Lleva la cuenta de tus descuidos', texto: 'Anota cada error por descuido: signo, unidad, porcentaje. Vas a ver cuál se repite.' },
-      { icono: Target, titulo: 'Una revisión fija', texto: 'Antes de confirmar cada ejercicio, revisa siempre lo mismo: qué te están preguntando.' },
-      { icono: Coffee, titulo: 'No practiques cansado', texto: 'Si empiezas a fallar cosas que sabes, descansa cinco minutos y vuelve.' },
+      { icono: ClipboardList, titulo: 'Lleva la cuenta de tus descuidos', texto: 'Cada vez que falles por un descuido, anota cuál fue: un signo, una unidad, un porcentaje mal leído. En una semana vas a ver cuál se te repite, y ese es el que debes revisar siempre.' },
+      { icono: Target, titulo: 'Una revisión fija', texto: 'Crea una costumbre: antes de confirmar cualquier respuesta, vuelve a leer la última línea de la pregunta. Si haces siempre lo mismo, en el examen te sale sin pensarlo.' },
+      { icono: Coffee, titulo: 'No practiques cansado', texto: 'Los descuidos aumentan con el cansancio. Si empiezas a fallar cosas que sabes, para cinco minutos, toma agua y vuelve. Rinde más practicar 30 minutos concentrado que una hora cansado.' },
     ],
     examen: [
-      { icono: Highlighter, titulo: 'Subraya qué te piden', texto: 'Marca la palabra clave: total, diferencia, porcentaje, mayor o menor.' },
-      { icono: Search, titulo: 'Ojo con las palabras pequeñas', texto: '«No», «excepto», «a lo sumo» y «por lo menos» cambian la respuesta.' },
-      { icono: Ruler, titulo: 'Revisa las unidades', texto: 'Mira si tu resultado está en las unidades que piden: cm, m, minutos o %.' },
-      { icono: CheckCheck, titulo: '¿Tiene sentido?', texto: 'Un precio negativo o un 150 % te avisan que algo falló. Compara con los datos.' },
+      { icono: Highlighter, titulo: 'Subraya qué te piden', texto: 'Antes de resolver, subraya lo que te piden: un total, una diferencia, un porcentaje, el mayor o el menor. Muchos descuidos vienen de responder bien otra pregunta.' },
+      { icono: Search, titulo: 'Ojo con las palabras pequeñas', texto: 'Palabras como «no», «excepto», «a lo sumo» o «por lo menos» cambian por completo la respuesta. Cuando las veas, enciérralas para no pasarlas por alto.' },
+      { icono: Ruler, titulo: 'Revisa las unidades', texto: 'Antes de marcar, mira en qué unidades te piden el resultado: centímetros o metros, minutos u horas, número o porcentaje. Varias opciones incorrectas son la respuesta correcta en otra unidad.' },
+      { icono: CheckCheck, titulo: '¿Tiene sentido?', texto: 'Compara tu resultado con los datos: un precio negativo, una edad de 200 años o un porcentaje de 150 te avisan que algo falló en el camino.' },
     ],
   },
   'Error de ansiedad': {
     practica: [
-      { icono: Lightbulb, titulo: 'Corrige la idea equivocada', texto: 'Cuando falles estando seguro, escribe la regla que creías cierta y cómo es en realidad.' },
-      { icono: CircleHelp, titulo: 'Marca tu confianza con honestidad', texto: 'Usa «Seguro» solo si podrías explicar por qué. Así tus estadísticas muestran lo que de verdad sabes.' },
-      { icono: Timer, titulo: 'Haz simulacros', texto: 'Responder con tiempo te acostumbra a decidir sin precipitarte.' },
+      { icono: Lightbulb, titulo: 'Corrige la idea equivocada', texto: 'Cuando falles estando seguro, no basta con ver la respuesta correcta. Escribe la regla que creías cierta y, al lado, cómo es en realidad. Así esa idea equivocada no vuelve a aparecer.' },
+      { icono: CircleHelp, titulo: 'Marca tu confianza con honestidad', texto: 'Marca «Seguro» solo si podrías explicar por qué esa es la respuesta. Si marcas con honestidad, tus estadísticas te muestran lo que de verdad sabes y lo que todavía no.' },
+      { icono: Timer, titulo: 'Haz simulacros', texto: 'Los simulacros te acostumbran a responder con el reloj encima sin precipitarte. Empieza con uno corto de 30 minutos y aumenta el tiempo cuando te sientas cómodo.' },
     ],
     examen: [
-      { icono: Hand, titulo: 'Frena cuando parezca obvio', texto: 'Si la respuesta te salió en segundos, léela una vez más antes de marcar.' },
-      { icono: ListX, titulo: 'Descarta con razones', texto: 'Antes de marcar, di por qué cada una de las otras opciones es falsa.' },
-      { icono: Wind, titulo: 'Respira y sigue', texto: 'Si una pregunta te pone nervioso, respira hondo, pasa a la siguiente y vuelve después.' },
+      { icono: Hand, titulo: 'Frena cuando parezca obvio', texto: 'Si una respuesta te salió en segundos, sospecha un poco. Lee la pregunta otra vez completa antes de marcar: a veces la trampa está en una palabra.' },
+      { icono: ListX, titulo: 'Descarta con razones', texto: 'Antes de marcar, di por qué cada una de las otras opciones es falsa. Si no puedes descartar alguna, todavía no estás tan seguro como crees.' },
+      { icono: Wind, titulo: 'Respira y sigue', texto: 'Si una pregunta te pone nervioso, respira hondo un par de veces, pasa a la siguiente y vuelve después. Una pregunta difícil no debe dañar las que siguen.' },
     ],
   },
 }
@@ -110,15 +110,21 @@ function CargandoErrores() {
   </div>
 }
 
-export function TiposDeError() {
+export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiante | null }) {
   const [componente, setComponente] = useState('')
-  const [datos, setDatos] = useState<ErroresDelEstudiante | null>(null)
+  const [datos, setDatos] = useState<ErroresDelEstudiante | null>(inicial)
   const [error, setError] = useState<string | null>(null)
-  const [cargando, setCargando] = useState(true)
+  const [cargando, setCargando] = useState(inicial === null)
+  const usarInicial = useRef(inicial !== null)
+  const refBloque = useRef<HTMLDivElement>(null)
+  const altoAnterior = useRef(0)
+  const [abiertas, setAbiertas] = useState<Record<string, string | null>>({})
   const [reintento, setReintento] = useState(0)
   const [elegido, setElegido] = useState<string | null>(null)
 
   useEffect(() => {
+    if (usarInicial.current) { usarInicial.current = false; return }
+    altoAnterior.current = refBloque.current?.offsetHeight ?? 0
     const controller = new AbortController()
     setCargando(true)
     setError(null)
@@ -165,7 +171,8 @@ export function TiposDeError() {
       <div aria-busy={cargando}>
         {cargando && !datos && <CargandoErrores />}
         {!cargando && error && <div className="panel space-y-4 p-6"><Aviso>{error}</Aviso><Button onClick={() => setReintento(n => n + 1)} variant="contorno"><RefreshCw aria-hidden="true" /> Volver a intentar</Button></div>}
-        {!error && datos && <div className={cn('transition-opacity', cargando && 'opacity-60')}>
+        {cargando && datos && <div aria-hidden="true" className="overflow-hidden rounded-panel bg-superficie lg:grid lg:grid-cols-[320px_1fr]" style={{ height: altoAnterior.current || undefined }}><div className="h-full bg-hueso" /></div>}
+        {!cargando && !error && datos && <div ref={refBloque}>
           <p role="status" className="sr-only">{datos.totalIncorrectos} respuestas incorrectas{nombreComponente ? ` en ${nombreComponente}` : ''}; {clasificados} clasificadas.</p>
           {datos.totalIncorrectos === 0 ? <EstadoVacio
             titulo={componente ? `No tienes respuestas incorrectas en ${nombreComponente ?? 'este componente'}` : 'Aún no hay suficiente información'}
@@ -226,20 +233,28 @@ export function TiposDeError() {
                           aria-hidden={!visible}
                           className={cn('flex flex-col [grid-area:1/1]', !visible && 'invisible')}
                         >
-                          <div className="grid flex-1 content-center gap-7 px-6 py-7 sm:px-8 xl:grid-cols-2">
+                          <div className="grid flex-1 content-start gap-7 px-6 py-7 sm:px-8 xl:grid-cols-2">
                             {([['practica', 'Cuando practicas'], ['examen', 'En el examen']] as const).map(([clave, nombre]) => (
                               <section key={clave}>
                                 <h4 className={cn('mb-3 text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{nombre}</h4>
-                                <ul className="space-y-3">
+                                <ul className="space-y-1.5">
                                   {RECOMENDACIONES[t.tipo][clave].map(r => {
                                     const IconoR = r.icono
+                                    const llave = `${t.tipo}-${r.titulo}`
+                                    const abierta = abiertas[t.tipo] === llave
                                     return (
-                                      <li key={r.titulo} className={cn('flex items-start gap-3.5', visible && 'animate-entrar')}>
-                                        <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', t.fondo, t.texto)}><IconoR className="size-5" aria-hidden="true" /></span>
-                                        <span>
-                                          <span className="block text-base font-bold text-marino-800">{r.titulo}</span>
-                                          <span className="block text-sm leading-snug text-texto-suave">{r.texto}</span>
-                                        </span>
+                                      <li key={r.titulo} className={cn('rounded-control-lg border-2 transition-colors', abierta ? t.borde : 'border-transparent')}>
+                                        <button
+                                          type="button"
+                                          aria-expanded={abierta}
+                                          onClick={() => setAbiertas(a => ({ ...a, [t.tipo]: abierta ? null : llave }))}
+                                          className="flex w-full items-center gap-3.5 rounded-control-lg p-1.5 text-left transition-colors hover:bg-hueso/70"
+                                        >
+                                          <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', t.fondo, t.texto)}><IconoR className="size-5" aria-hidden="true" /></span>
+                                          <span className="flex-1 text-base font-bold text-marino-800">{r.titulo}</span>
+                                          <ChevronDown className={cn('size-4 shrink-0 text-texto-suave transition-transform', abierta && 'rotate-180')} aria-hidden="true" />
+                                        </button>
+                                        {abierta && <p className="animate-entrar px-3 pt-1 pb-3 pl-[62px] text-sm leading-relaxed text-texto-suave">{r.texto}</p>}
                                       </li>
                                     )
                                   })}

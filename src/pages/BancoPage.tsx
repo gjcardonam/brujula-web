@@ -290,7 +290,7 @@ export function BancoPage() {
             {destacado && (
               <section
                 data-sobre-marino
-                className="relative isolate overflow-hidden rounded-panel bg-[linear-gradient(120deg,#3b2fa8,var(--color-violeta-600)_60%,#8b7cf0)] px-7 py-8 shadow-[0_18px_40px_-18px_rgb(107_92_231/0.8)] sm:px-[34px] sm:py-[30px]"
+                className="relative isolate overflow-hidden rounded-panel bg-[linear-gradient(120deg,#3b2fa8,var(--color-violeta-600)_60%,#8b7cf0)] px-7 py-9 shadow-[0_18px_40px_-18px_rgb(107_92_231/0.8)] sm:px-10 sm:py-11"
               >
                 <RosaDeLosVientos
                   className="pointer-events-none absolute -top-[46px] -right-[34px] -z-10 size-[220px] text-white opacity-[0.16]"
@@ -334,7 +334,7 @@ export function BancoPage() {
               </Link>
             </div>
 
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               {listaComponentes.map(c => (
                 <RutaDeComponente key={c.id} componente={c} ejercicios={porComponente[c.id] ?? []} />
               ))}

@@ -6,8 +6,8 @@ import { IconoComponente, tonoDeComponente } from '@/components/Componente'
 import { Skeleton } from '@/components/ui/skeleton'
 import { descansando, faltaPara } from '@/utils/formato'
 
-const DIAMETRO = 52
-const SEPARACION = 26
+const DIAMETRO = 64
+const SEPARACION = 28
 const HOLGURA = 8
 const MIN_NODOS = 5
 const MAX_NODOS = 9
@@ -46,16 +46,16 @@ export function RutaDeComponente({
   const lista = `/banco?componente=${componente.id}`
 
   return (
-    <article className="tarjeta flex flex-col gap-5 px-6 py-5 sm:flex-row sm:items-center sm:gap-[26px]">
+    <article className="tarjeta flex flex-col gap-5 px-6 py-6 sm:flex-row sm:items-center sm:gap-[28px] sm:px-7 sm:py-8">
       <div className="flex items-center gap-4 sm:gap-[26px]">
         <span
           aria-hidden="true"
-          className={cn('grid size-[58px] shrink-0 place-items-center rounded-[18px]', tono.fondoSuave, tono.icono)}
+          className={cn('grid size-[68px] shrink-0 place-items-center rounded-[20px]', tono.fondoSuave, tono.icono)}
         >
-          <IconoComponente nombre={componente.nombre} className="size-[27px]" />
+          <IconoComponente nombre={componente.nombre} className="size-[32px]" />
         </span>
         <div className="min-w-0 sm:w-[168px] sm:shrink-0">
-          <h3 className="text-md font-bold text-marino-800">{componente.nombre}</h3>
+          <h3 className="text-lg font-bold text-marino-800">{componente.nombre}</h3>
           <p className="text-sm text-texto-suave">
             {componente.cantidad} {componente.cantidad === 1 ? 'ejercicio' : 'ejercicios'}
           </p>
@@ -66,12 +66,12 @@ export function RutaDeComponente({
         <ul ref={pista} className="flex w-full min-w-0 flex-1 items-center gap-0 overflow-x-auto py-1">
           {nodos.map((e, i) => (
             <li key={e.id} className="flex shrink-0 items-center">
-              {i > 0 && <span aria-hidden="true" className={cn('h-[3px] w-[26px] shrink-0', tono.linea)} />}
+              {i > 0 && <span aria-hidden="true" className={cn('h-[3px] w-[28px] shrink-0', tono.linea)} />}
               {descansando(e) ? (
                 <span
                   title={`Vuelve ${faltaPara(e.disponibleDesde)}`}
                   aria-label={`Ejercicio ${e.numero}, vuelve ${faltaPara(e.disponibleDesde)}`}
-                  className="grid size-[52px] shrink-0 place-items-center rounded-full border-2 border-dashed border-borde-fuerte font-titular text-lg font-bold text-texto-tenue"
+                  className="grid size-[64px] shrink-0 place-items-center rounded-full border-2 border-dashed border-borde-fuerte font-titular text-xl font-bold text-texto-tenue"
                 >
                   <span aria-hidden="true">{e.numero}</span>
                 </span>
@@ -80,7 +80,7 @@ export function RutaDeComponente({
                 to={`/ejercicios/${e.id}?componente=${componente.id}`}
                 aria-label={`Ejercicio ${e.numero} de ${componente.nombre}, nivel ${e.nivel.toLowerCase()}`}
                 className={cn(
-                  'grid size-[52px] shrink-0 place-items-center rounded-full font-titular text-lg font-bold transition-transform',
+                  'grid size-[64px] shrink-0 place-items-center rounded-full font-titular text-xl font-bold transition-transform',
                   i === primeroLibre
                     ? cn('text-white', tono.fondoSolido, tono.peso, tono.anillo, 'active:translate-y-[2px] active:shadow-none')
                     : cn(tono.fondoSuave, tono.texto, 'hover:scale-105'),
@@ -111,16 +111,16 @@ export function RutaDeComponente({
 
 export function RutaDeComponenteEsqueleto() {
   return (
-    <div className="tarjeta flex flex-col gap-5 px-6 py-5 sm:flex-row sm:items-center sm:gap-[26px]">
+    <div className="tarjeta flex flex-col gap-5 px-6 py-6 sm:flex-row sm:items-center sm:gap-[28px] sm:px-7 sm:py-8">
       <div className="flex items-center gap-4 sm:gap-[26px]">
-        <Skeleton className="size-[58px] shrink-0 rounded-[18px]" />
+        <Skeleton className="size-[68px] shrink-0 rounded-[20px]" />
         <div className="space-y-2 sm:w-[168px]">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-3 w-20" />
         </div>
       </div>
       <div className="flex flex-1 items-center gap-[26px]">
-        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="size-[52px] shrink-0 rounded-full" />)}
+        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="size-[64px] shrink-0 rounded-full" />)}
       </div>
       <Skeleton className="h-4 w-20 shrink-0" />
     </div>

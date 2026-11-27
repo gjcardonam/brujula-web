@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, mensajeDe } from '@/api/client'
-import type { Catalogos, Estadisticas, Item } from '@/api/types'
+import type { Catalogos, ErroresDelEstudiante, Estadisticas, Item } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { EvolucionDeSimulacros } from '@/components/Progreso'
@@ -27,20 +27,22 @@ export function EstadisticasPage() {
   const [error, setError] = useState<string | null>(null)
   const [reintento, setReintento] = useState(0)
   const [catalogos, setCatalogos] = useState<{ componentes: Item[]; competencias: Item[] }>({ componentes: [], competencias: [] })
-
-  useEffect(() => {
-    let vivo = true
-    api<Catalogos>('/catalogos')
-      .then(c => { if (vivo) setCatalogos({ componentes: c.componentes, competencias: c.competencias }) })
-      .catch(() => undefined)
-    return () => { vivo = false }
-  }, [])
+  const [errores, setErrores] = useState<ErroresDelEstudiante | null>(null)
 
   useEffect(() => {
     let vivo = true
     setError(null)
-    api<Estadisticas>('/estadisticas/mias')
-      .then(d => { if (vivo) setDatos(d) })
+    Promise.all([
+      api<Estadisticas>('/estadisticas/mias'),
+      api<Catalogos>('/catalogos').catch(() => null),
+      api<ErroresDelEstudiante>('/estadisticas/errores').catch(() => null),
+    ])
+      .then(([d, c, e]) => {
+        if (!vivo) return
+        if (c) setCatalogos({ componentes: c.componentes, competencias: c.competencias })
+        setErrores(e)
+        setDatos(d)
+      })
       .catch(e => { if (vivo) setError(mensajeDe(e)) })
     return () => { vivo = false }
   }, [reintento])
@@ -71,13 +73,13 @@ export function EstadisticasPage() {
         {cabecera}
         <div aria-busy="true" aria-live="polite" className="space-y-6">
           <span className="sr-only">Cargando tus estadísticas</span>
-          <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[92px] rounded-tarjeta-lg" />)}
+          <Skeleton className="h-[330px] w-full rounded-panel" />
+          <Skeleton className="h-[330px] w-full rounded-tarjeta-lg" />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Skeleton className="h-[480px] rounded-tarjeta-lg" />
+            <Skeleton className="h-[480px] rounded-tarjeta-lg" />
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Skeleton className="h-[260px] rounded-tarjeta-lg" />
-            <Skeleton className="h-[260px] rounded-tarjeta-lg" />
-          </div>
+          <Skeleton className="h-[400px] w-full rounded-panel" />
         </div>
       </div>
     )
@@ -138,7 +140,7 @@ export function EstadisticasPage() {
         </div>
       )}
 
-      <TiposDeError />
+      <TiposDeError inicial={errores} />
     </div>
   )
 }
