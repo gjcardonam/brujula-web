@@ -123,13 +123,14 @@ export function EstadisticasPage() {
         )}
       </section>
 
+      <TiposDeError />
+
       {catalogos.componentes.length > 0 && (
         <Seccion id="titulo-mapa" titulo="Componente y competencia">
           <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
         </Seccion>
       )}
 
-      <TiposDeError />
     </div>
   )
 }
