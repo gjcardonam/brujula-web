@@ -282,7 +282,7 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
                                         <button
                                           type="button"
                                           onClick={() => setAbierta({ tipo: t.tipo, indice: (clave === 'practica' ? 0 : RECOMENDACIONES[t.tipo].practica.length) + RECOMENDACIONES[t.tipo][clave].indexOf(r) })}
-                                          className="group flex w-full items-center gap-3.5 rounded-control-lg border-2 border-borde bg-superficie p-2 pr-3 text-left transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-marino-200 hover:shadow-[0_6px_14px_-8px_rgb(0_0_0/0.25)]"
+                                          className={cn('group flex w-full items-center gap-3.5 rounded-control-lg border-2 p-2 pr-3 text-left transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgb(0_0_0/0.25)]', clave === 'examen' ? cn(t.fondo, t.borde) : 'border-borde bg-superficie hover:border-marino-200')}
                                         >
                                           <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', clave === 'examen' ? cn(t.barra, 'text-white') : cn(t.fondo, t.texto))}><IconoR className="size-5" aria-hidden="true" /></span>
                                           <span className="flex-1 text-base font-bold text-marino-800">{r.titulo}</span>
@@ -334,14 +334,15 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
             </button>
           )
           return <div
-            className="max-h-[92dvh] overflow-y-auto rounded-[inherit]"
+            className={cn('max-h-[92dvh] overflow-y-auto rounded-[inherit] sm:h-[680px] sm:max-h-none sm:overflow-hidden', enExamen ? 'text-white' : 'bg-superficie')}
+            style={enExamen ? { backgroundColor: COLORES_DIBUJO_EXAMEN[t.tipo][1] } : undefined}
             onKeyDown={e => {
               if (e.key === 'ArrowRight') { e.preventDefault(); ir(1) }
               if (e.key === 'ArrowLeft') { e.preventDefault(); ir(-1) }
             }}
           >
             <div className="relative">
-              <Ilustracion key={r.titulo} icono={r.icono} colores={(enExamen ? COLORES_DIBUJO_EXAMEN : COLORES_DIBUJO)[t.tipo]} />
+              <Ilustracion icono={r.icono} colores={(enExamen ? COLORES_DIBUJO_EXAMEN : COLORES_DIBUJO)[t.tipo]} />
             </div>
             {flecha(-1, 'absolute top-1/2 -left-16 hidden -translate-y-1/2 sm:grid')}
             {flecha(1, 'absolute top-1/2 -right-16 hidden -translate-y-1/2 sm:grid')}
@@ -349,34 +350,34 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
               {flecha(-1, 'size-9 sm:hidden')}
               <div className="flex gap-1.5" aria-hidden="true">
                 {todas.map((x, n) => (
-                  <span key={x.titulo} className={cn('h-2 rounded-full transition-all', n === indice ? cn('w-5', t.barra) : 'w-2 bg-borde-fuerte')} />
+                  <span key={x.titulo} className={cn('h-2 rounded-full transition-all', n === indice ? cn('w-5', enExamen ? 'bg-white' : t.barra) : enExamen ? 'w-2 bg-white/30' : 'w-2 bg-borde-fuerte')} />
                 ))}
               </div>
               {flecha(1, 'size-9 sm:hidden')}
             </div>
-            <div key={r.titulo} className="animate-entrar space-y-5 px-6 pt-3 pb-6 sm:min-h-[440px] sm:px-7">
+            <div className="space-y-5 px-6 pt-3 pb-6 sm:px-7">
               <div>
                 <p className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase">
-                  <span className={cn('rounded-full px-2.5 py-1', enExamen ? cn(t.barra, 'text-white') : cn(t.fondo, t.texto))}>{momento}</span>
-                  <span className="text-texto-suave">{t.etiqueta} · {indice + 1} de {total}</span>
+                  <span className={cn('rounded-full px-2.5 py-1', enExamen ? 'bg-white/15 text-white' : cn(t.fondo, t.texto))}>{momento}</span>
+                  <span className={enExamen ? 'text-white/70' : 'text-texto-suave'}>{t.etiqueta} · {indice + 1} de {total}</span>
                 </p>
-                <DialogTitle className="mt-2 text-2xl">{r.titulo}</DialogTitle>
-                <DialogDescription className="mt-2 text-base leading-relaxed text-marino-800">{r.texto}</DialogDescription>
+                <DialogTitle className={cn('mt-2 text-2xl', enExamen && 'text-white')}>{r.titulo}</DialogTitle>
+                <DialogDescription className={cn('mt-2 text-base leading-relaxed', enExamen ? 'text-white/90' : 'text-marino-800')}>{r.texto}</DialogDescription>
               </div>
               <div>
-                <p className="text-sm font-bold text-marino-800">Cómo hacerlo</p>
+                <p className={cn('text-sm font-bold', enExamen ? 'text-white' : 'text-marino-800')}>Cómo hacerlo</p>
                 <ol className="mt-2.5 space-y-2.5">
                   {r.pasos.map((paso, n) => (
-                    <li key={paso} className="flex items-start gap-3 text-sm leading-relaxed text-marino-800">
-                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold text-white', t.barra)}>{n + 1}</span>
+                    <li key={paso} className={cn('flex items-start gap-3 text-sm leading-relaxed', enExamen ? 'text-white/90' : 'text-marino-800')}>
+                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold', enExamen ? 'bg-white text-marino-800' : cn(t.barra, 'text-white'))}>{n + 1}</span>
                       <span className="pt-0.5">{paso}</span>
                     </li>
                   ))}
                 </ol>
               </div>
-              <div className={cn('flex items-start gap-3 rounded-control-lg px-4 py-3.5', t.fondo)}>
-                <Lightbulb className={cn('mt-0.5 size-5 shrink-0', t.texto)} aria-hidden="true" />
-                <p className="text-sm leading-relaxed text-marino-800"><span className="font-bold">Por ejemplo: </span>{r.ejemplo}</p>
+              <div className={cn('flex items-start gap-3 rounded-control-lg px-4 py-3.5', enExamen ? 'bg-white/10' : t.fondo)}>
+                <Lightbulb className={cn('mt-0.5 size-5 shrink-0', enExamen ? 'text-ambar-500' : t.texto)} aria-hidden="true" />
+                <p className={cn('text-sm leading-relaxed', enExamen ? 'text-white' : 'text-marino-800')}><span className="font-bold">Por ejemplo: </span>{r.ejemplo}</p>
               </div>
             </div>
           </div>
