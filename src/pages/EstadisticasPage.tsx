@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { api, mensajeDe } from '@/api/client'
 import type { Catalogos, Estadisticas, Item } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
-import { Cabecera } from '@/components/Cabecera'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { EvolucionDeSimulacros } from '@/components/Progreso'
 import { ComoRespondes, MapaDeZonas } from '@/components/Resumen'
@@ -45,15 +44,7 @@ export function EstadisticasPage() {
     return () => { vivo = false }
   }, [reintento])
 
-  const cabecera = (
-    <Cabecera
-      tono="ambar"
-      etiqueta="Tu progreso"
-      titulo="Mis estadísticas"
-      descripcion="Tus números en la práctica y en los simulacros. La meta es llegar al 100 % en todo."
-      accion={<Button asChild variant="contorno" className="border-white/40 bg-white text-marino-800"><Link to="/banco">Seguir practicando</Link></Button>}
-    />
-  )
+  const cabecera = <h1 className="text-2xl font-bold text-white sm:text-3xl">Mis estadísticas</h1>
 
   if (error) {
     return (
