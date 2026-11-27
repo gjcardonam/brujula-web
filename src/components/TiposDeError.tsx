@@ -87,10 +87,27 @@ const TIPOS = [
 
 
 function CargandoErrores() {
-  return <div role="status" className="space-y-5">
+  return <div role="status" className="overflow-hidden rounded-panel bg-superficie lg:grid lg:grid-cols-[320px_1fr]">
     <span className="sr-only">Cargando tus errores</span>
-    <Skeleton className="h-72 w-full rounded-panel" />
-    <div className="grid gap-4 md:grid-cols-3">{TIPOS.map(t => <Skeleton key={t.tipo} className="h-64 w-full rounded-tarjeta-lg" />)}</div>
+    <div className="flex gap-px bg-hueso lg:flex-col">
+      {TIPOS.map(t => (
+        <div key={t.tipo} className="flex flex-1 items-center gap-4 px-6 py-6 lg:h-[151px]">
+          <Skeleton className="size-12 shrink-0 rounded-full bg-white" />
+          <div className="flex-1 space-y-2"><Skeleton className="h-7 w-32 bg-white" /><Skeleton className="h-4 w-24 bg-white" /></div>
+        </div>
+      ))}
+    </div>
+    <div className="space-y-6 px-8 py-7">
+      <div className="flex items-center gap-3"><Skeleton className="size-12 rounded-full" /><div className="space-y-2"><Skeleton className="h-8 w-40" /><Skeleton className="h-4 w-72" /></div></div>
+      <div className="grid gap-6 xl:grid-cols-2">
+        {[0, 1].map(c => (
+          <div key={c} className="space-y-4">
+            <Skeleton className="h-3 w-28" />
+            {[0, 1, 2].map(n => <div key={n} className="flex gap-3.5"><Skeleton className="size-10 shrink-0 rounded-control" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-1/2" /><Skeleton className="h-4 w-full" /></div></div>)}
+          </div>
+        ))}
+      </div>
+    </div>
   </div>
 }
 
@@ -147,9 +164,9 @@ export function TiposDeError() {
       </div>
 
       <div aria-busy={cargando}>
-        {cargando && <CargandoErrores />}
+        {cargando && !datos && <CargandoErrores />}
         {!cargando && error && <div className="panel space-y-4 p-6"><Aviso>{error}</Aviso><Button onClick={() => setReintento(n => n + 1)} variant="contorno"><RefreshCw aria-hidden="true" /> Volver a intentar</Button></div>}
-        {!cargando && !error && datos && <>
+        {!error && datos && <div className={cn('transition-opacity', cargando && 'opacity-60')}>
           <p role="status" className="sr-only">{datos.totalIncorrectos} respuestas incorrectas{nombreComponente ? ` en ${nombreComponente}` : ''}; {clasificados} clasificadas.</p>
           {datos.totalIncorrectos === 0 ? <EstadoVacio
             titulo={componente ? `No tienes respuestas incorrectas en ${nombreComponente ?? 'este componente'}` : 'Aún no hay suficiente información'}
@@ -178,7 +195,7 @@ export function TiposDeError() {
                           aria-controls="panel-tipo-error"
                           onClick={() => setElegido(t.tipo)}
                           className={cn(
-                            'relative flex flex-1 flex-col items-start gap-2 px-4 py-4 text-left transition-colors sm:px-6 sm:py-5 lg:h-[124px] lg:flex-none lg:flex-row lg:items-center lg:gap-4',
+                            'relative flex flex-1 flex-col items-start gap-2 px-4 py-4 text-left transition-colors sm:px-6 sm:py-5 lg:flex-row lg:items-center lg:gap-4',
                             seleccionado ? 'bg-superficie' : 'text-texto-suave hover:bg-white/50',
                           )}
                         >
@@ -251,7 +268,7 @@ export function TiposDeError() {
             })()}
             {datos.sinClasificar > 0 && <Aviso tono="informacion">{datos.sinClasificar === 1 ? '1 respuesta incorrecta es de antes de que la plataforma clasificara los errores, por eso no entra en los porcentajes.' : `${datos.sinClasificar} respuestas incorrectas son de antes de que la plataforma clasificara los errores, por eso no entran en los porcentajes.`} Puedes verlas en tu <Link to="/historial">historial</Link>.</Aviso>}
           </div>}
-        </>}
+        </div>}
       </div>
     </section>
 
