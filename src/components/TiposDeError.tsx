@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, BookOpen, BookOpenText, CheckCheck, CircleHelp, ClipboardList, Coffee, Hand, Highlighter, Hourglass,
+  ArrowRight, BookOpen, ChevronLeft, ChevronRight, BookOpenText, CheckCheck, CircleHelp, ClipboardList, Coffee, Hand, Highlighter, Hourglass,
   Lightbulb, ListX, MessageCircle, PenLine, RefreshCw, Repeat, Ruler, ScanSearch, Search, SkipForward, Table, Target,
   Timer, Wind, type LucideIcon,
 } from 'lucide-react'
@@ -149,7 +149,7 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
   const usarInicial = useRef(inicial !== null)
   const refBloque = useRef<HTMLDivElement>(null)
   const altoAnterior = useRef(0)
-  const [abierta, setAbierta] = useState<{ tipo: string; rec: Recomendacion } | null>(null)
+  const [abierta, setAbierta] = useState<{ tipo: string; indice: number } | null>(null)
   const [reintento, setReintento] = useState(0)
   const [elegido, setElegido] = useState<string | null>(null)
 
@@ -275,7 +275,7 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
                                       <li key={r.titulo}>
                                         <button
                                           type="button"
-                                          onClick={() => setAbierta({ tipo: t.tipo, rec: r })}
+                                          onClick={() => setAbierta({ tipo: t.tipo, indice: (clave === 'practica' ? 0 : RECOMENDACIONES[t.tipo].practica.length) + RECOMENDACIONES[t.tipo][clave].indexOf(r) })}
                                           className="group flex w-full items-center gap-3.5 rounded-control-lg border-2 border-borde bg-superficie p-2 pr-3 text-left transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-marino-200 hover:shadow-[0_6px_14px_-8px_rgb(0_0_0/0.25)]"
                                         >
                                           <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', t.fondo, t.texto)}><IconoR className="size-5" aria-hidden="true" /></span>
@@ -309,12 +309,40 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
       <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto p-0 sm:max-w-[500px] sm:p-0 [&>[data-slot=dialog-close]]:text-white">
         {abierta && (() => {
           const t = TIPOS.find(x => x.tipo === abierta.tipo) ?? TIPOS[0]
-          const r = abierta.rec
-          return <>
-            <Ilustracion icono={r.icono} colores={COLORES_DIBUJO[t.tipo]} />
-            <div className="space-y-5 px-6 pt-5 pb-6 sm:px-7">
+          const todas = [...RECOMENDACIONES[t.tipo].practica, ...RECOMENDACIONES[t.tipo].examen]
+          const total = todas.length
+          const indice = ((abierta.indice % total) + total) % total
+          const r = todas[indice]
+          const momento = indice < RECOMENDACIONES[t.tipo].practica.length ? 'Cuando practicas' : 'En el examen'
+          const ir = (paso: number) => setAbierta({ tipo: t.tipo, indice: (indice + paso + total) % total })
+          return <div
+            onKeyDown={e => {
+              if (e.key === 'ArrowRight') { e.preventDefault(); ir(1) }
+              if (e.key === 'ArrowLeft') { e.preventDefault(); ir(-1) }
+            }}
+          >
+            <div className="relative">
+              <Ilustracion key={r.titulo} icono={r.icono} colores={COLORES_DIBUJO[t.tipo]} />
+              {[-1, 1].map(paso => (
+                <button
+                  key={paso}
+                  type="button"
+                  onClick={() => ir(paso)}
+                  aria-label={paso < 0 ? 'Recomendación anterior' : 'Recomendación siguiente'}
+                  className={cn('absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-marino-800 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] transition-transform hover:scale-105 active:scale-95', paso < 0 ? 'left-3' : 'right-3')}
+                >
+                  {paso < 0 ? <ChevronLeft className="size-6" aria-hidden="true" /> : <ChevronRight className="size-6" aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-center gap-1.5 pt-3" aria-hidden="true">
+              {todas.map((x, n) => (
+                <span key={x.titulo} className={cn('h-2 rounded-full transition-all', n === indice ? cn('w-5', t.barra) : 'w-2 bg-borde-fuerte')} />
+              ))}
+            </div>
+            <div key={r.titulo} className="animate-entrar space-y-5 px-6 pt-3 pb-6 sm:min-h-[440px] sm:px-7">
               <div>
-                <p className={cn('text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{t.etiqueta}</p>
+                <p className={cn('text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{t.etiqueta} · {momento} · {indice + 1} de {total}</p>
                 <DialogTitle className="mt-1 text-2xl">{r.titulo}</DialogTitle>
                 <DialogDescription className="mt-2 text-base leading-relaxed text-marino-800">{r.texto}</DialogDescription>
               </div>
@@ -334,7 +362,7 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
                 <p className="text-sm leading-relaxed text-marino-800"><span className="font-bold">Por ejemplo: </span>{r.ejemplo}</p>
               </div>
             </div>
-          </>
+          </div>
         })()}
       </DialogContent>
     </Dialog>
