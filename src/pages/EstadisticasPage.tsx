@@ -5,7 +5,7 @@ import type { Catalogos, Estadisticas, Item } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { Cabecera } from '@/components/Cabecera'
 import { EstadoVacio } from '@/components/EstadoVacio'
-import { compartirLogro, EvolucionDeSimulacros } from '@/components/Progreso'
+import { EvolucionDeSimulacros } from '@/components/Progreso'
 import { ComoRespondes, MapaDeZonas } from '@/components/Resumen'
 import { VitrinaDeLogros } from '@/components/Medallas'
 import { TiposDeError } from '@/components/TiposDeError'
@@ -116,13 +116,12 @@ export function EstadisticasPage() {
     <div className="animate-entrar space-y-8">
       {cabecera}
 
-      <VitrinaDeLogros logros={progreso.logros} onCompartir={l => void compartirLogro(l)} />
+      <VitrinaDeLogros logros={progreso.logros} />
 
       {catalogos.componentes.length > 0 && (
-        <section aria-labelledby="titulo-mapa" className="space-y-1">
-          <h2 id="titulo-mapa" className="text-xs font-bold tracking-[0.1em] text-ambar-200 uppercase">Tu mapa</h2>
+        <Seccion id="titulo-mapa" titulo="Componente y competencia">
           <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
-        </section>
+        </Seccion>
       )}
 
       <Seccion id="titulo-confianza" titulo="Cómo respondes">

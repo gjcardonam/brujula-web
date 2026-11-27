@@ -1,11 +1,13 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import {
-  CalendarCheck, CalendarHeart, ChevronDown, Crown, Flame, Footprints, Lock, RotateCcw, Share2, ShieldCheck,
+  CalendarCheck, CalendarHeart, ChevronDown, Crown, Download, Flame, Footprints, Lock, RotateCcw, Share2, ShieldCheck,
   Target, Timer, Trophy, Zap, type LucideIcon,
 } from 'lucide-react'
 import { cn } from 'cn'
 import type { Logro } from '@/api/types'
 import { IconoComponente } from '@/components/Componente'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { fecha } from '@/utils/formato'
 
 type Forma = 'escudo' | 'hexagono' | 'circulo' | 'octagono' | 'estrella' | 'rombo'
@@ -70,7 +72,7 @@ export function Medalla({ logro, indiceComponente = 0, tamano = 104 }: { logro: 
   const lograda = !!logro.obtenidoEn
   const Icono = d.icono
   return (
-    <span className={cn('relative inline-block', !lograda && 'grayscale opacity-55')} style={{ width: tamano, height: tamano * 1.25 }}>
+    <span data-medalla className={cn('relative inline-block', !lograda && 'grayscale opacity-55')} style={{ width: tamano, height: tamano * 1.25 }}>
       <svg viewBox="0 0 120 150" width={tamano} height={tamano * 1.25} aria-hidden="true" className="drop-shadow-[0_8px_10px_rgb(0_0_0/0.35)]">
         <defs>
           <linearGradient id={`c${id}`} x1="0" x2="1">
@@ -93,7 +95,7 @@ export function Medalla({ logro, indiceComponente = 0, tamano = 104 }: { logro: 
         </g>
         <ellipse cx="46" cy="26" rx="22" ry="9" fill="white" opacity="0.28" transform="rotate(-20 46 26)" />
       </svg>
-      <span className="absolute inset-x-0 top-0 grid place-items-center text-white" style={{ height: tamano * 0.93 }}>
+      <span data-icono-medalla className="absolute inset-x-0 top-0 grid place-items-center text-white" style={{ height: tamano * 0.93 }}>
         {d.componente
           ? <IconoComponente nombre={d.componente} className="size-[34%] drop-shadow-[0_2px_0_rgb(0_0_0/0.25)]" />
           : Icono && <Icono className="size-[34%] drop-shadow-[0_2px_0_rgb(0_0_0/0.25)]" strokeWidth={2.5} />}
@@ -106,6 +108,95 @@ export function Medalla({ logro, indiceComponente = 0, tamano = 104 }: { logro: 
     </span>
   )
 }
+
+function cargarSvg(svg: SVGSVGElement): Promise<HTMLImageElement> {
+  const copia = svg.cloneNode(true) as SVGSVGElement
+  copia.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+  const texto = new XMLSerializer().serializeToString(copia).split('currentColor').join('#ffffff')
+  return new Promise((resolver, rechazar) => {
+    const imagen = new Image()
+    imagen.onload = () => resolver(imagen)
+    imagen.onerror = rechazar
+    imagen.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(texto)}`
+  })
+}
+
+function partirEnLineas(c: CanvasRenderingContext2D, texto: string, ancho: number): string[] {
+  const lineas: string[] = []
+  let linea = ''
+  for (const palabra of texto.split(' ')) {
+    const prueba = linea ? `${linea} ${palabra}` : palabra
+    if (c.measureText(prueba).width > ancho && linea) { lineas.push(linea); linea = palabra } else linea = prueba
+  }
+  if (linea) lineas.push(linea)
+  return lineas
+}
+
+async function imagenDelLogro(logro: Logro, medalla: HTMLElement): Promise<Blob | null> {
+  const ancho = 1080
+  const alto = 1350
+  const lienzo = document.createElement('canvas')
+  lienzo.width = ancho
+  lienzo.height = alto
+  const c = lienzo.getContext('2d')
+  if (!c) return null
+  await document.fonts?.ready
+  const fondo = c.createRadialGradient(ancho / 2, 380, 40, ancho / 2, 520, 900)
+  fondo.addColorStop(0, '#4b3cc9')
+  fondo.addColorStop(1, '#140f3d')
+  c.fillStyle = fondo
+  c.fillRect(0, 0, ancho, alto)
+  const brillo = c.createRadialGradient(ancho / 2, 420, 0, ancho / 2, 420, 380)
+  brillo.addColorStop(0, 'rgba(255, 216, 77, 0.35)')
+  brillo.addColorStop(1, 'rgba(255, 216, 77, 0)')
+  c.fillStyle = brillo
+  c.fillRect(0, 0, ancho, alto)
+
+  const svgMedalla = medalla.querySelector('svg')
+  const svgIcono = medalla.querySelector('[data-icono-medalla] svg')
+  const anchoMedalla = 440
+  const altoMedalla = anchoMedalla * 1.25
+  const izquierda = (ancho - anchoMedalla) / 2
+  const arriba = 130
+  if (svgMedalla instanceof SVGSVGElement) {
+    c.save()
+    c.shadowColor = 'rgba(0, 0, 0, 0.45)'
+    c.shadowBlur = 40
+    c.shadowOffsetY = 18
+    c.drawImage(await cargarSvg(svgMedalla), izquierda, arriba, anchoMedalla, altoMedalla)
+    c.restore()
+  }
+  if (svgIcono instanceof SVGSVGElement) {
+    const lado = anchoMedalla * 0.34
+    const centroX = izquierda + anchoMedalla / 2
+    const centroY = arriba + (56 / 150) * altoMedalla
+    c.drawImage(await cargarSvg(svgIcono), centroX - lado / 2, centroY - lado / 2, lado, lado)
+  }
+
+  const titular = '"Outfit Variable", "Outfit", sans-serif'
+  const texto = '"Nunito Sans Variable", "Nunito Sans", sans-serif'
+  c.textAlign = 'center'
+  c.fillStyle = '#ffd84d'
+  c.font = `800 40px ${texto}`
+  c.fillText('LOGRO GANADO', ancho / 2, 760)
+  c.fillStyle = '#ffffff'
+  c.font = `700 92px ${titular}`
+  let y = 860
+  for (const linea of partirEnLineas(c, logro.nombre, ancho - 160)) { c.fillText(linea, ancho / 2, y); y += 96 }
+  c.fillStyle = 'rgba(230, 226, 248, 0.92)'
+  c.font = `500 44px ${texto}`
+  y += 4
+  for (const linea of partirEnLineas(c, logro.descripcion, ancho - 200)) { c.fillText(linea, ancho / 2, y); y += 58 }
+  c.font = `600 36px ${texto}`
+  c.fillStyle = 'rgba(230, 226, 248, 0.7)'
+  c.fillText(fecha(logro.obtenidoEn), ancho / 2, y + 30)
+  c.fillStyle = '#f5b841'
+  c.font = `700 46px ${titular}`
+  c.fillText('Brújula · Saber 11', ancho / 2, alto - 90)
+  return new Promise(resolver => lienzo.toBlob(resolver, 'image/png'))
+}
+
+interface Compartido { logro: Logro; url: string; archivo: File }
 
 function cuantoFalta(l: Logro): string {
   const falta = Math.max(0, l.meta - l.progreso)
@@ -124,8 +215,27 @@ function ordenar(logros: Logro[]): Logro[] {
   return [...ganados, ...pendientes]
 }
 
-export function VitrinaDeLogros({ logros, onCompartir }: { logros: Logro[]; onCompartir: (l: Logro) => void }) {
+export function VitrinaDeLogros({ logros }: { logros: Logro[] }) {
   const [todos, setTodos] = useState(false)
+  const [compartido, setCompartido] = useState<Compartido | null>(null)
+  const medallas = useRef<Record<string, HTMLLIElement | null>>({})
+
+  async function prepararImagen(logro: Logro) {
+    const nodo = medallas.current[logro.clave]?.querySelector<HTMLElement>('[data-medalla]')
+    if (!nodo) return
+    const blob = await imagenDelLogro(logro, nodo)
+    if (!blob) return
+    const archivo = new File([blob], `logro-${logro.clave}.png`, { type: 'image/png' })
+    setCompartido({ logro, url: URL.createObjectURL(blob), archivo })
+  }
+
+  function cerrar() {
+    if (compartido) URL.revokeObjectURL(compartido.url)
+    setCompartido(null)
+  }
+
+  const sePuedeCompartir = compartido !== null && typeof navigator.canShare === 'function'
+    && navigator.canShare({ files: [compartido.archivo] })
   const componentes = logros.filter(l => l.clave.startsWith('componente-')).map(l => l.clave)
   const ordenados = ordenar(logros)
   const visibles = todos ? ordenados : ordenados.slice(0, 4)
@@ -141,14 +251,14 @@ export function VitrinaDeLogros({ logros, onCompartir }: { logros: Logro[]; onCo
           {visibles.map(l => {
             const lograda = !!l.obtenidoEn
             return (
-              <li key={l.clave} className="flex w-[calc(50%-8px)] max-w-[190px] flex-col items-center text-center sm:w-[calc(25%-12px)]">
+              <li key={l.clave} ref={el => { medallas.current[l.clave] = el }} className="flex w-[calc(50%-8px)] max-w-[190px] flex-col items-center text-center sm:w-[calc(25%-12px)]">
                 <Medalla logro={l} indiceComponente={Math.max(0, componentes.indexOf(l.clave))} />
                 <p className="mt-2 text-base leading-tight font-bold text-white">{l.nombre}</p>
                 <p className="mt-0.5 text-xs leading-snug text-violeta-100">{l.descripcion}</p>
                 {lograda ? (
                   <button
                     type="button"
-                    onClick={() => onCompartir(l)}
+                    onClick={() => void prepararImagen(l)}
                     className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-white/25"
                   >
                     <Share2 className="size-3.5" aria-hidden="true" />
@@ -180,6 +290,38 @@ export function VitrinaDeLogros({ logros, onCompartir }: { logros: Logro[]; onCo
           </div>
         )}
       </div>
+
+      <Dialog open={compartido !== null} onOpenChange={abierto => { if (!abierto) cerrar() }}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>{compartido?.logro.nombre}</DialogTitle>
+            <DialogDescription>Descarga la imagen o envíala desde aquí.</DialogDescription>
+          </DialogHeader>
+          {compartido && (
+            <img src={compartido.url} alt={`Imagen del logro ${compartido.logro.nombre}`} className="w-full rounded-tarjeta" />
+          )}
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            {compartido && (
+              <Button asChild variant="acento" className="flex-1">
+                <a href={compartido.url} download={compartido.archivo.name}>
+                  <Download aria-hidden="true" />
+                  Descargar
+                </a>
+              </Button>
+            )}
+            {sePuedeCompartir && compartido && (
+              <Button
+                variant="contorno"
+                className="flex-1"
+                onClick={() => { void navigator.share({ files: [compartido.archivo], title: compartido.logro.nombre }).catch(() => undefined) }}
+              >
+                <Share2 aria-hidden="true" />
+                Compartir
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }

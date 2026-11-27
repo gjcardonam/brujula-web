@@ -1,21 +1,20 @@
 import { Link } from 'react-router-dom'
-import { BookOpenText, Check, Compass, Flag, Footprints, Hourglass, Lock, Sparkles, Target } from 'lucide-react'
+import { BookOpenText, Check, Hourglass, Sparkles, Trophy, TriangleAlert } from 'lucide-react'
 import { cn } from 'cn'
 import type { Celda, Item, Progreso } from '@/api/types'
 import { IconoComponente, tonoDeComponente } from '@/components/Componente'
 import { porcentaje } from '@/utils/formato'
 
-// ---------------------------------------------------------------- mapa de zonas
+// ---------------------------------------------------------------- mapa componente × competencia
 
-const NIVELES = {
-  SIN_EXPLORAR: { nombre: 'Sin explorar', icono: Lock, caja: 'border-2 border-dashed border-white/25 bg-white/5 text-sobre-fondo-suave', marca: 'bg-white/10 text-sobre-fondo-suave' },
-  EXPLORANDO: { nombre: 'Explorando', icono: Compass, caja: 'border-2 border-violeta-200 bg-violeta-50 text-marino-800', marca: 'bg-white text-violeta-700' },
-  POR_REFORZAR: { nombre: 'Por reforzar', icono: Target, caja: 'border-2 border-error-200 bg-error-50 text-marino-800', marca: 'bg-white text-error-700' },
-  EN_CAMINO: { nombre: 'En camino', icono: Footprints, caja: 'border-2 border-violeta-600 bg-violeta-600 text-white', marca: 'bg-white/20 text-white' },
-  DOMINADA: { nombre: 'Dominada', icono: Flag, caja: 'border-2 border-ambar-600 bg-ambar-500 text-marino-800 shadow-[0_4px_0_var(--color-ambar-700)]', marca: 'bg-white/40 text-marino-800' },
-} as const
+const DESDE = [239, 236, 254]
+const HASTA = [59, 45, 168]
 
-type ClaveNivel = keyof typeof NIVELES
+function fondoPara(valor: number) {
+  const t = Math.min(1, Math.max(0, valor / 100))
+  const [r, g, b] = DESDE.map((d, i) => Math.round(d + (HASTA[i] - d) * t))
+  return { backgroundColor: `rgb(${r} ${g} ${b})` }
+}
 
 export function MapaDeZonas({ celdas, componentes, competencias }: {
   celdas: Celda[]
@@ -23,76 +22,64 @@ export function MapaDeZonas({ celdas, componentes, competencias }: {
   competencias: Item[]
 }) {
   const buscar = (c: number, k: number) => celdas.find(x => x.idComponente === c && x.idCompetencia === k)
-  const total = componentes.length * competencias.length
-  const dominadas = celdas.filter(c => c.nivel === 'DOMINADA').length
+  const conIntentos = celdas.filter(c => c.intentos > 0)
+  const ordenadas = [...conIntentos].sort((a, b) => b.porcentaje - a.porcentaje || b.intentos - a.intentos)
+  const mejor = ordenadas.length > 1 ? ordenadas[0] : null
+  const peor = ordenadas.length > 1
+    ? [...conIntentos].sort((a, b) => a.porcentaje - b.porcentaje || b.intentos - a.intentos)[0]
+    : null
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <p className="font-titular text-2xl font-bold text-white sm:text-3xl">
-          Dominas {dominadas} de {total} zonas
-        </p>
-        <ul className="flex flex-wrap gap-2" aria-label="Qué significa cada color">
-          {(Object.keys(NIVELES) as ClaveNivel[]).map(k => {
-            const n = NIVELES[k]
-            const Icono = n.icono
-            return (
-              <li key={k} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white">
-                <Icono className="size-3.5" aria-hidden="true" />
-                {n.nombre}
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-      <div className="-mx-5 overflow-x-auto px-5 pb-2">
-        <div className="grid min-w-[620px] grid-cols-[130px_repeat(3,1fr)] gap-2.5">
-          <span />
-          {competencias.map(k => (
-            <span key={k.id} className="px-1 text-xs font-bold text-sobre-fondo-suave">{k.nombre}</span>
-          ))}
-          {componentes.map(c => {
-            const tono = tonoDeComponente(c.nombre)
-            return [
-              <span key={`f-${c.id}`} className="flex items-center gap-2 text-sm font-bold text-white">
-                <span aria-hidden="true" className={cn('grid size-8 shrink-0 place-items-center rounded-ficha', tono.fondoSuave, tono.icono)}>
-                  <IconoComponente nombre={c.nombre} className="size-4" />
-                </span>
-                {c.nombre}
-              </span>,
-              ...competencias.map(k => {
-                const celda = buscar(c.id, k.id)
-                const clave: ClaveNivel = celda ? celda.nivel : 'SIN_EXPLORAR'
-                const nivel = NIVELES[clave]
-                const Icono = nivel.icono
-                return (
-                  <Link
-                    key={`${c.id}-${k.id}`}
-                    to={`/banco?componente=${c.id}&competencia=${k.id}`}
-                    aria-label={`${c.nombre}, ${k.nombre}: ${nivel.nombre}${celda ? `, ${celda.correctas} de ${celda.intentos} correctas` : ''}. Practicar`}
-                    className={cn(
-                      'group flex min-h-[96px] flex-col justify-between rounded-[18px] p-3 transition-transform hover:-translate-y-1 active:translate-y-0',
-                      nivel.caja,
-                    )}
-                  >
-                    <span className="flex items-center justify-between gap-2">
-                      <span className={cn('grid size-8 place-items-center rounded-full', nivel.marca)}>
-                        <Icono className="size-4" strokeWidth={2.5} aria-hidden="true" />
-                      </span>
-                      <span className="text-xs font-bold opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Practicar →</span>
+    <div className="mx-auto grid max-w-[980px] grid-cols-[auto_repeat(3,1fr)] gap-1.5 sm:grid-cols-[minmax(150px,190px)_repeat(3,1fr)] sm:gap-2.5">
+        <span />
+        {competencias.map(k => (
+          <span key={k.id} className="self-end px-1 pb-1 text-center text-xs font-bold text-marino-800 sm:text-sm">
+            <span className="sm:hidden">{k.nombre.split(' ')[0]}</span>
+            <span className="max-sm:hidden">{k.nombre}</span>
+          </span>
+        ))}
+        {componentes.map(c => {
+          const tono = tonoDeComponente(c.nombre)
+          return [
+            <span key={`f-${c.id}`} title={c.nombre} className="flex items-center gap-2.5 text-base font-bold text-marino-800">
+              <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-ficha', tono.fondoSuave, tono.icono)}>
+                <IconoComponente nombre={c.nombre} className="size-[18px]" />
+              </span>
+              <span className="max-sm:sr-only">{c.nombre}</span>
+            </span>,
+            ...competencias.map(k => {
+              const celda = buscar(c.id, k.id)
+              const esMejor = celda !== undefined && celda === mejor
+              const esPeor = celda !== undefined && celda === peor && mejor !== peor
+              const oscuro = celda !== undefined && celda.porcentaje >= 60
+              return (
+                <Link
+                  key={`${c.id}-${k.id}`}
+                  to={`/banco?componente=${c.id}&competencia=${k.id}`}
+                  title={celda ? `${c.nombre} · ${k.nombre}: ${celda.correctas} de ${celda.intentos} correctas` : `${c.nombre} · ${k.nombre}: sin intentos`}
+                  aria-label={`${c.nombre}, ${k.nombre}: ${celda ? `${porcentaje(celda.porcentaje)}, ${celda.correctas} de ${celda.intentos}` : 'sin intentos'}${esMejor ? ', tu mejor cruce' : ''}${esPeor ? ', donde más te cuesta' : ''}. Practicar`}
+                  style={celda ? fondoPara(celda.porcentaje) : undefined}
+                  className={cn(
+                    'relative flex h-[68px] flex-col sm:h-[80px] items-center justify-center rounded-[16px] transition-transform hover:-translate-y-0.5',
+                    celda ? (oscuro ? 'text-white' : 'text-marino-800') : 'border-2 border-dashed border-borde-fuerte text-texto-tenue',
+                  )}
+                >
+                  {esMejor && (
+                    <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-ambar-500 ring-2 ring-white text-marino-800">
+                      <Trophy className="size-3.5" strokeWidth={2.5} />
                     </span>
-                    <span>
-                      <span className="block text-sm font-bold">{nivel.nombre}</span>
-                      <span className="block text-xs opacity-80">
-                        {celda ? `${celda.correctas} de ${celda.intentos} · ${porcentaje(celda.porcentaje)}` : 'Toca para empezar'}
-                      </span>
+                  )}
+                  {esPeor && (
+                    <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-error-600 ring-2 ring-white text-white">
+                      <TriangleAlert className="size-3.5" strokeWidth={2.5} />
                     </span>
-                  </Link>
-                )
-              }),
-            ]
-          })}
-        </div>
-      </div>
+                  )}
+                  <span className="font-titular text-xl leading-none font-bold sm:text-2xl">{celda ? `${Math.round(celda.porcentaje)}%` : '—'}</span>
+                  {celda && <span className="mt-1 text-xs opacity-80">{celda.correctas} de {celda.intentos}</span>}
+                </Link>
+              )
+            }),
+          ]
+        })}
     </div>
   )
 }

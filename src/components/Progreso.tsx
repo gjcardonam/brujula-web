@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { Logro, Progreso } from '@/api/types'
+import type { Progreso } from '@/api/types'
 import { fecha, porcentaje } from '@/utils/formato'
 
 function cifra(valor: number) {
@@ -110,55 +110,4 @@ export function EvolucionDeSimulacros({ puntos }: { puntos: Progreso['simulacros
       </div>
     </div>
   )
-}
-
-async function imagenDelLogro(logro: Logro, nombre: string | null): Promise<Blob | null> {
-  const lado = 1080
-  const lienzo = document.createElement('canvas')
-  lienzo.width = lado
-  lienzo.height = lado
-  const c = lienzo.getContext('2d')
-  if (!c) return null
-  const fondo = c.createLinearGradient(0, 0, lado, lado)
-  fondo.addColorStop(0, '#0f1a36')
-  fondo.addColorStop(1, '#3b2fa8')
-  c.fillStyle = fondo
-  c.fillRect(0, 0, lado, lado)
-  c.fillStyle = '#f5b841'
-  c.beginPath()
-  c.arc(lado / 2, 380, 150, 0, Math.PI * 2)
-  c.fill()
-  c.fillStyle = '#0f1a36'
-  c.font = 'bold 150px sans-serif'
-  c.textAlign = 'center'
-  c.textBaseline = 'middle'
-  c.fillText('★', lado / 2, 390)
-  c.fillStyle = '#ffffff'
-  c.font = 'bold 76px sans-serif'
-  c.fillText(logro.nombre, lado / 2, 640)
-  c.font = '40px sans-serif'
-  c.fillStyle = '#d7d2f8'
-  c.fillText(logro.descripcion, lado / 2, 720)
-  if (nombre) c.fillText(nombre, lado / 2, 800)
-  c.font = 'bold 44px sans-serif'
-  c.fillStyle = '#f5b841'
-  c.fillText('Brújula · preparación Saber 11', lado / 2, 960)
-  return new Promise(resolve => lienzo.toBlob(resolve, 'image/png'))
-}
-
-export async function compartirLogro(logro: Logro, nombre: string | null = null) {
-  const blob = await imagenDelLogro(logro, nombre)
-  if (!blob) return
-  const archivo = new File([blob], `logro-${logro.clave}.png`, { type: 'image/png' })
-  const datos = { files: [archivo], title: logro.nombre, text: `${logro.nombre} en Brújula` }
-  if (navigator.canShare?.(datos)) {
-    try { await navigator.share(datos) } catch { void 0 }
-    return
-  }
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = archivo.name
-  enlace.click()
-  URL.revokeObjectURL(url)
 }
