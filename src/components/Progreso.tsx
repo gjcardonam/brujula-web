@@ -95,7 +95,7 @@ export function EvolucionDeSimulacros({ puntos }: { puntos: Progreso['simulacros
               onKeyDown={e => { if (e.key === 'Enter') navigate(`/simulacros/${p.id}/resultado`) }}>
               <rect x={x(i) - 20} y={margen.arr - 20} width="40" height={alto - margen.arr - margen.aba + 40} fill="transparent" />
               <circle cx={x(i)} cy={y(p.porcentaje)} r={activo === i ? 14 : 12}
-                fill={i === indiceMejor ? 'var(--color-ambar-500)' : 'white'}
+                fill={i === indiceMejor ? 'var(--color-ambar-500)' : 'var(--color-superficie)'}
                 stroke={i === indiceMejor ? 'var(--color-ambar-700)' : 'var(--color-violeta-600)'} strokeWidth="3" />
               <text x={x(i)} y={y(p.porcentaje) + 4} textAnchor="middle" fontSize="11" fontWeight="800"
                 fill="var(--color-marino-800)">{i + 1}</text>

@@ -253,7 +253,7 @@ export function ResultadoSimulacroPage() {
           <h1 id="titulo-resultado" className="mt-2.5 text-2xl leading-[1.2] font-bold text-white sm:text-3xl">
             {sinRespuestas ? 'No respondiste ninguna pregunta' : `${porcentaje(r.porcentajeAciertos)} de aciertos`}
           </h1>
-          <p className="mt-2 text-md leading-relaxed text-violeta-50">
+          <p className="mt-2 text-md leading-relaxed text-white/85">
             {r.correctas} de {r.totalPreguntas} correctas · {fecha(r.fechaInicio)} · {r.duracionMinutos} minutos
           </p>
         </section>

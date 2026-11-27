@@ -55,7 +55,7 @@ export function Arana({ perfil, componentes, competencias }: {
           </filter>
         </defs>
         {[100, 75, 50, 25].map((n, k) => (
-          <polygon key={n} points={poligono(ejes.map(() => n))} fill={k % 2 === 0 ? 'var(--color-violeta-50)' : 'white'}
+          <polygon key={n} points={poligono(ejes.map(() => n))} fill={k % 2 === 0 ? 'var(--color-violeta-50)' : 'var(--color-superficie)'}
             stroke="var(--color-violeta-100)" strokeWidth="1.5" />
         ))}
         {ejes.map((_, i) => {
@@ -68,7 +68,7 @@ export function Arana({ perfil, componentes, competencias }: {
         )}
         {ejes.map((e, i) => {
           const [x, y] = punto(i, e.ahora ?? 0)
-          return <circle key={i} cx={x} cy={y} r="6.5" fill="var(--color-violeta-600)" stroke="white" strokeWidth="3" />
+          return <circle key={i} cx={x} cy={y} r="6.5" fill="var(--color-violeta-600)" stroke="var(--color-superficie)" strokeWidth="3" />
         })}
         {ejes.map((e, i) => {
           const angulo = -Math.PI / 2 + (i * 2 * Math.PI) / ejes.length

@@ -245,7 +245,7 @@ export function VitrinaDeLogros({ logros }: { logros: Logro[] }) {
       <div className="mx-auto max-w-[920px]">
         <div className="text-center">
           <h2 id="titulo-logros" className="font-titular text-2xl font-bold text-white sm:text-3xl">Tus logros</h2>
-          <p className="mt-1 text-sm text-violeta-100">{ganados} de {logros.length}</p>
+          <p className="mt-1 text-sm text-white/80">{ganados} de {logros.length}</p>
         </div>
         <ul className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-7">
           {visibles.map(l => {
@@ -254,7 +254,7 @@ export function VitrinaDeLogros({ logros }: { logros: Logro[] }) {
               <li key={l.clave} ref={el => { medallas.current[l.clave] = el }} className="flex w-[calc(50%-8px)] max-w-[190px] flex-col items-center text-center sm:w-[calc(25%-12px)]">
                 <Medalla logro={l} indiceComponente={Math.max(0, componentes.indexOf(l.clave))} />
                 <p className="mt-2 text-base leading-tight font-bold text-white">{l.nombre}</p>
-                <p className="mt-0.5 text-xs leading-snug text-violeta-100">{l.descripcion}</p>
+                <p className="mt-0.5 text-xs leading-snug text-white/75">{l.descripcion}</p>
                 {lograda ? (
                   <button
                     type="button"
@@ -269,7 +269,7 @@ export function VitrinaDeLogros({ logros }: { logros: Logro[] }) {
                     <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-white/15">
                       <div className="h-full rounded-full bg-ambar-500" style={{ width: `${Math.min(100, (l.progreso * 100) / l.meta)}%` }} />
                     </div>
-                    <p className="mt-1 text-xs text-violeta-100">{cuantoFalta(l)}</p>
+                    <p className="mt-1 text-xs text-white/80">{cuantoFalta(l)}</p>
                   </div>
                 )}
               </li>

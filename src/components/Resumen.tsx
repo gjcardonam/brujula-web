@@ -7,13 +7,9 @@ import { porcentaje } from '@/utils/formato'
 
 // ---------------------------------------------------------------- mapa componente × competencia
 
-const DESDE = [239, 236, 254]
-const HASTA = [59, 45, 168]
-
 function fondoPara(valor: number) {
-  const t = Math.min(1, Math.max(0, valor / 100))
-  const [r, g, b] = DESDE.map((d, i) => Math.round(d + (HASTA[i] - d) * t))
-  return { backgroundColor: `rgb(${r} ${g} ${b})` }
+  const t = Math.round(Math.min(1, Math.max(0, valor / 100)) * 100)
+  return { backgroundColor: `color-mix(in oklab, var(--mapa-hasta, #3b2da8) ${t}%, var(--mapa-desde, #efecfe))` }
 }
 
 export function MapaDeZonas({ celdas, componentes, competencias }: {

@@ -264,7 +264,7 @@ export function BancoPage() {
     const vacio = !cargando && !error && componentes !== null && componentes.total === 0
 
     return (
-      <div className="animate-entrar space-y-6">
+      <div className="superficie-oscura animate-entrar space-y-6">
         {avisoDeError}
 
         {cargando && (
@@ -301,7 +301,7 @@ export function BancoPage() {
                     <h2 className="mt-2.5 max-w-[620px] text-2xl leading-[1.2] font-bold text-white sm:text-3xl">
                       {destacado.ejercicio.componente} · Ejercicio {destacado.ejercicio.numero}
                     </h2>
-                    <p className="mt-2 max-w-[560px] text-md leading-relaxed text-violeta-50">
+                    <p className="mt-2 max-w-[560px] text-md leading-relaxed text-white/85">
                       {destacado.primeraVez
                         ? `${destacado.ejercicio.competencia} · Nivel ${destacado.ejercicio.nivel.toLowerCase()}`
                         : destacado.porcentajeDelComponente === null
