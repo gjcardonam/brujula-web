@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, mensajeDe } from '@/api/client'
-import type { Catalogos, Estadisticas, Item, PorArea } from '@/api/types'
+import type { Catalogos, Estadisticas, Item } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { Cabecera } from '@/components/Cabecera'
-import { BarraDeDesempeno, Cifra } from '@/components/Desempeno'
+import { Cifra } from '@/components/Desempeno'
 import { EstadoVacio } from '@/components/EstadoVacio'
-import { Confianza, EvolucionDeSimulacros, Logros, MapaDeAreas } from '@/components/Progreso'
+import { Confianza, EvolucionDeSimulacros, Logros, MapaDeAreas, TarjetasDeArea } from '@/components/Progreso'
 import { TiposDeError } from '@/components/TiposDeError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -19,28 +19,6 @@ function Seccion({ id, titulo, descripcion, children }: { id: string; titulo: st
       {descripcion && <p className="text-sm text-texto-suave">{descripcion}</p>}
       <div className="mt-4">{children}</div>
     </section>
-  )
-}
-
-function ListaDeAreas({ areas, esComponente }: { areas: PorArea[]; esComponente?: boolean }) {
-  const conIntentos = areas.filter(a => a.intentados > 0)
-  if (conIntentos.length === 0) return <p className="text-sm text-texto-suave">Todavía no hay intentos.</p>
-  return (
-    <ul className="divide-y divide-borde">
-      {conIntentos.map(a => (
-        <BarraDeDesempeno
-          key={a.id}
-          nombre={a.nombre}
-          valor={a.porcentajeAciertos}
-          esComponente={esComponente}
-          detalle={
-            esComponente
-              ? `${a.intentados} ${a.intentados === 1 ? 'intento' : 'intentos'} · ${a.correctas} ${a.correctas === 1 ? 'correcta' : 'correctas'} · ${a.incorrectas} ${a.incorrectas === 1 ? 'incorrecta' : 'incorrectas'} (${porcentaje(a.porcentajeDesaciertos)})`
-              : `${a.intentados} ${a.intentados === 1 ? 'intento' : 'intentos'}`
-          }
-        />
-      ))}
-    </ul>
   )
 }
 
@@ -167,22 +145,23 @@ export function EstadisticasPage() {
       </section>
 
       {catalogos.componentes.length > 0 && (
-        <Seccion id="titulo-mapa" titulo="Componente y competencia">
-          <MapaDeAreas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
-        </Seccion>
+        <>
+          <section aria-labelledby="titulo-componentes" className="space-y-3">
+            <h2 id="titulo-componentes" className="text-xl font-bold text-white">Por componente</h2>
+            <TarjetasDeArea areas={datos.porComponente} todas={catalogos.componentes} tipo="componente" />
+          </section>
+          <section aria-labelledby="titulo-competencias" className="space-y-3">
+            <h2 id="titulo-competencias" className="text-xl font-bold text-white">Por competencia</h2>
+            <TarjetasDeArea areas={datos.porCompetencia} todas={catalogos.competencias} tipo="competencia" />
+          </section>
+          <Seccion id="titulo-mapa" titulo="Componente y competencia">
+            <MapaDeAreas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
+          </Seccion>
+        </>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Seccion id="titulo-componentes" titulo="Por componente">
-          <ListaDeAreas areas={datos.porComponente} esComponente />
-        </Seccion>
-        <Seccion id="titulo-competencias" titulo="Por competencia">
-          <ListaDeAreas areas={datos.porCompetencia} />
-        </Seccion>
-      </div>
-
       <Seccion id="titulo-confianza" titulo="Tu confianza">
-        <Confianza datos={progreso.confianza} />
+        <Confianza niveles={datos.porConfianza} />
       </Seccion>
 
       <Seccion id="titulo-simulacros" titulo="Simulacros">
