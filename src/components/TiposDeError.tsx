@@ -98,7 +98,6 @@ function CargandoErrores() {
       ))}
     </div>
     <div className="space-y-6 px-8 py-7">
-      <div className="flex items-center gap-3"><Skeleton className="size-12 rounded-full" /><div className="space-y-2"><Skeleton className="h-8 w-40" /><Skeleton className="h-4 w-72" /></div></div>
       <div className="grid gap-6 xl:grid-cols-2">
         {[0, 1].map(c => (
           <div key={c} className="space-y-4">
@@ -140,7 +139,7 @@ export function TiposDeError() {
   return <div className="space-y-5">
     <section aria-labelledby="patrones-titulo" className="space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div><h2 id="patrones-titulo" className="text-xl font-bold text-white sm:text-2xl">Tipos de error</h2><p className="mt-1 text-sm text-sobre-fondo-suave">Cómo se reparten tus respuestas incorrectas.</p></div>
+        <div><h2 id="patrones-titulo" className="text-xl font-bold text-white sm:text-2xl">Tipos de error</h2></div>
         <div role="group" aria-label="Filtrar por componente" className="flex flex-wrap gap-2">
           {[{ id: '', nombre: 'Todos' }, ...(datos?.componentesConIntentos ?? []).map(c => ({ id: String(c.id), nombre: c.nombre }))].map(c => {
             const activo = componente === c.id
@@ -179,7 +178,7 @@ export function TiposDeError() {
               const activo = TIPOS.find(t => t.tipo === elegido) ?? ordenados[0]
               return (
                 <div className="overflow-hidden rounded-panel bg-superficie shadow-[0_18px_40px_-24px_rgb(0_0_0/0.6)] lg:grid lg:grid-cols-[320px_1fr]">
-                  <div role="tablist" aria-label="Tipos de error" className="flex bg-hueso lg:flex-col">
+                  <div role="tablist" aria-label="Tipos de error" className="flex bg-hueso lg:grid lg:grid-rows-3">
                     {ordenados.map(t => {
                       const d = datos.distribucion.find(x => x.tipo === t.tipo)
                       const cantidad = d?.cantidad ?? 0
@@ -218,8 +217,6 @@ export function TiposDeError() {
                   <div className="grid">
                     {ordenados.map(t => {
                       const visible = activo.tipo === t.tipo
-                      const IconoT = t.icono
-                      const dato = datos.distribucion.find(x => x.tipo === t.tipo)
                       return (
                         <div
                           key={t.tipo}
@@ -229,16 +226,7 @@ export function TiposDeError() {
                           aria-hidden={!visible}
                           className={cn('flex flex-col [grid-area:1/1]', !visible && 'invisible')}
                         >
-                          <div className="px-6 pt-6 sm:px-8 sm:pt-7">
-                            <div className="flex items-center gap-3">
-                              <span className={cn('grid size-12 place-items-center rounded-full', t.fondo, t.texto)}><IconoT className="size-6" aria-hidden="true" /></span>
-                              <div>
-                                <h3 className={cn('font-titular text-3xl font-bold', t.texto)}>{t.etiqueta}</h3>
-                                <p className="text-sm text-texto-suave">{t.significa} Te ha pasado {dato?.cantidad ?? 0} {(dato?.cantidad ?? 0) === 1 ? 'vez' : 'veces'}.</p>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="grid flex-1 gap-6 px-6 pt-6 pb-7 sm:px-8 xl:grid-cols-2">
+                          <div className="grid flex-1 content-center gap-7 px-6 py-7 sm:px-8 xl:grid-cols-2">
                             {([['practica', 'Cuando practicas'], ['examen', 'En el examen']] as const).map(([clave, nombre]) => (
                               <section key={clave}>
                                 <h4 className={cn('mb-3 text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{nombre}</h4>
