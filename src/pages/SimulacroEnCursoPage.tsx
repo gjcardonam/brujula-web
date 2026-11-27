@@ -280,6 +280,21 @@ export function SimulacroEnCursoPage() {
     }
   }, [sinConexion, sincronizar])
 
+  async function descartar() {
+    setFinalizando(true); setErrorFin(null)
+    try {
+      await api(`/simulacros/${id}`, { method: 'DELETE' })
+      salio.current = true
+      toast('Descartaste el simulacro')
+      navigate('/simulacros', { replace: true })
+    } catch (e) {
+      if (e instanceof ApiError && e.codigo === 'SIMULACRO_FINALIZADO') { irAlResultado('TIEMPO'); return }
+      if (e instanceof ApiError && e.esRed) perderConexion()
+      setErrorFin(mensajeDe(e))
+      setFinalizando(false)
+    }
+  }
+
   async function finalizar() {
     setFinalizando(true); setErrorFin(null)
     try {
@@ -305,6 +320,7 @@ export function SimulacroEnCursoPage() {
 
   const tono = tonoDeComponente(ejercicio?.componente.nombre)
   const total = estado?.totalPreguntas ?? null
+  const pocas = total !== null && estado !== null && estado.respondidos < Math.ceil(total / 4)
   const sinConfirmar = seleccion !== null
   const avisoDeTiempo = restante === null ? '' : restante <= 60 ? 'Queda menos de un minuto.' : restante <= 300 ? 'Quedan menos de cinco minutos.' : ''
 
@@ -460,6 +476,29 @@ export function SimulacroEnCursoPage() {
 
       <Dialog open={confirmarFin} onOpenChange={abierto => { if (!finalizando) setConfirmarFin(abierto) }}>
         <DialogContent className="sm:max-w-[460px]">
+          {pocas && total ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Respondiste {estado?.respondidos ?? 0} de {total}</DialogTitle>
+                <DialogDescription>
+                  Con tan pocas respuestas el resultado no dice mucho. Si lo descartas, no queda en tu historial ni en
+                  tus estadísticas.
+                </DialogDescription>
+              </DialogHeader>
+              {errorFin && <Aviso>{errorFin}</Aviso>}
+              <div className="mt-2 flex flex-col gap-2.5">
+                <Button variant="acento" onClick={descartar} disabled={finalizando}>
+                  {finalizando && <Loader2 className="animate-spin" aria-hidden="true" />}
+                  Descartar
+                </Button>
+                <Button variant="contorno" onClick={finalizar} disabled={finalizando}>Guardarlo así</Button>
+                <DialogClose asChild>
+                  <Button variant="fantasma" disabled={finalizando}>Seguir respondiendo</Button>
+                </DialogClose>
+              </div>
+            </>
+          ) : (
+            <>
           <DialogHeader>
             <DialogTitle>¿Terminar el simulacro ahora?</DialogTitle>
             <DialogDescription>
@@ -481,6 +520,8 @@ export function SimulacroEnCursoPage() {
               {finalizando ? 'Terminando' : 'Terminar simulacro'}
             </Button>
           </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>
