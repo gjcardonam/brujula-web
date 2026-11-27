@@ -25,7 +25,7 @@ export function MapaDeZonas({ celdas, componentes, competencias }: {
     ? [...conIntentos].sort((a, b) => a.porcentaje - b.porcentaje || b.intentos - a.intentos)[0]
     : null
   return (
-    <div className="mx-auto grid grid-cols-[auto_repeat(3,1fr)] gap-1.5 sm:gap-2">
+    <div className="grid h-full grid-cols-[auto_repeat(3,1fr)] grid-rows-[auto_repeat(3,minmax(64px,1fr))] gap-1.5 sm:gap-2.5">
         <span />
         {competencias.map(k => (
           <span key={k.id} className="self-end px-1 pb-1 text-center text-xs font-bold text-marino-800 sm:text-sm">
@@ -54,7 +54,7 @@ export function MapaDeZonas({ celdas, componentes, competencias }: {
                   aria-label={`${c.nombre}, ${k.nombre}: ${celda ? `${porcentaje(celda.porcentaje)}, ${celda.correctas} de ${celda.intentos}` : 'sin intentos'}${esMejor ? ', tu mejor cruce' : ''}${esPeor ? ', donde más te cuesta' : ''}. Practicar`}
                   style={celda ? fondoPara(celda.porcentaje) : undefined}
                   className={cn(
-                    'relative flex h-[64px] flex-col sm:h-[100px] items-center justify-center rounded-[16px] transition-transform hover:-translate-y-0.5',
+                    'relative flex h-full min-h-[64px] flex-col items-center justify-center rounded-[16px] transition-transform hover:-translate-y-0.5',
                     celda ? (oscuro ? 'text-white' : 'text-marino-800') : 'border-2 border-dashed border-borde-fuerte text-texto-tenue',
                   )}
                 >

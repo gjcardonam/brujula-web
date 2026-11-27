@@ -12,16 +12,6 @@ import { TiposDeError } from '@/components/TiposDeError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
-function Seccion({ id, titulo, descripcion, children }: { id: string; titulo: string; descripcion?: string; children: React.ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="tarjeta px-6 py-5">
-      <h2 id={id} className="text-lg font-bold text-marino-800">{titulo}</h2>
-      {descripcion && <p className="text-sm text-texto-suave">{descripcion}</p>}
-      <div className="mt-4">{children}</div>
-    </section>
-  )
-}
-
 export function EstadisticasPage() {
   const [datos, setDatos] = useState<Estadisticas | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -131,9 +121,12 @@ export function EstadisticasPage() {
 
       {catalogos.componentes.length > 0 && (
         <div className="grid items-stretch gap-6 lg:grid-cols-2">
-          <Seccion id="titulo-mapa" titulo="Componente y competencia">
-            <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
-          </Seccion>
+          <section aria-labelledby="titulo-mapa" className="tarjeta flex flex-col px-6 py-5">
+            <h2 id="titulo-mapa" className="text-lg font-bold text-marino-800">Componente y competencia</h2>
+            <div className="mt-4 flex-1">
+              <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
+            </div>
+          </section>
           <section aria-label="Esta semana frente a la semana pasada" className="tarjeta flex items-center justify-center px-4 py-5">
             <Arana perfil={progreso.perfil} componentes={catalogos.componentes} competencias={catalogos.competencias} />
           </section>
