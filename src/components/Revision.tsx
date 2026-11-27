@@ -17,11 +17,9 @@ export const VOZ: Record<TipoDeError, { icono: typeof BookOpenText; circulo: str
 
 const MARGEN = 16
 
-/** Desplaza para que se vea completo el enunciado (título, texto e imagen), sin quedar debajo de la barra fija. */
+/** Desplaza para que se vea el bloque completo (enunciado, figura y opciones) sin quedar debajo de la barra fija. */
 function mostrarEnunciadoCompleto(detalles: HTMLDetailsElement) {
-  const final = detalles.querySelector('[data-fin-enunciado]') ?? detalles
-  const arriba = detalles.getBoundingClientRect().top
-  const abajo = final.getBoundingClientRect().bottom
+  const { top: arriba, bottom: abajo } = detalles.getBoundingClientRect()
   const barra = document.querySelector('[data-barra-continuar]')?.getBoundingClientRect().height ?? 0
   const limite = window.innerHeight - barra - MARGEN
   if (abajo - arriba > limite - MARGEN) {
@@ -194,7 +192,7 @@ export function Revision({
           {enunciadoAbierto ? 'Ocultar el enunciado' : 'Ver el enunciado y todas las opciones'}
           <ChevronDown aria-hidden="true" className="size-5 transition-transform group-open:rotate-180" strokeWidth={2.5} />
         </summary>
-        <div data-fin-enunciado>
+        <div>
           <p className="mt-4 text-md leading-relaxed whitespace-pre-line text-marino-800">{datos.enunciado}</p>
         {datos.imagenEnunciado && (
           <img

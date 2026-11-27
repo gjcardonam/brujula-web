@@ -50,7 +50,7 @@ function Pildora({
             ? cn(tono.borde, tono.fondoSuave, tono.texto)
             : 'border-borde-fuerte bg-superficie text-marino-800 hover:border-marino-200'
           : activo
-            ? 'border-marino-800 bg-marino-50 text-marino-800'
+            ? 'border-ambar-500 bg-ambar-500 text-marino-800 shadow-[0_3px_0_var(--color-ambar-700)]'
             : 'border-borde-fuerte bg-superficie text-marino-800 hover:border-marino-200',
       )}
     >
