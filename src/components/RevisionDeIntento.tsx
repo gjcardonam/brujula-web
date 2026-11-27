@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Check, ChevronDown, Minus, X } from 'lucide-react'
 import { cn } from 'cn'
 import { urlDeArchivo } from '@/api/client'
@@ -34,13 +34,28 @@ export function FilaDeRevision({
   const voz = estado === 'incorrecta' && esTipoConTarjeta(tipoError ?? null) ? VOZ[tipoError as keyof typeof VOZ] : null
   const IconoVoz = voz?.icono
   const idPanel = `revision-${id}`
+  const refBoton = useRef<HTMLButtonElement>(null)
+  const posicionAntes = useRef<number | null>(null)
+
+  // Si al abrir esta fila se cierra otra de más arriba, la página se corrige para que esta no salte.
+  useLayoutEffect(() => {
+    if (posicionAntes.current === null || !refBoton.current) return
+    const diferencia = refBoton.current.getBoundingClientRect().top - posicionAntes.current
+    posicionAntes.current = null
+    if (Math.abs(diferencia) > 1) window.scrollBy({ top: diferencia })
+  }, [abierto])
+
   return (
     <li className="tarjeta overflow-hidden">
       <button
+        ref={refBoton}
         type="button"
         aria-expanded={abierto}
         aria-controls={idPanel}
-        onClick={onAlternar}
+        onClick={() => {
+          posicionAntes.current = refBoton.current?.getBoundingClientRect().top ?? null
+          onAlternar()
+        }}
         className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-hueso/60"
       >
         <span

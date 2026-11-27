@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { BookOpenText, Check, Compass, Flag, Footprints, Hourglass, Lock, Share2, Sparkles, Target } from 'lucide-react'
+import { BookOpenText, Check, Compass, Flag, Footprints, Hourglass, Lock, Sparkles, Target } from 'lucide-react'
 import { cn } from 'cn'
-import type { Celda, ErroresDelEstudiante, Item, Progreso } from '@/api/types'
+import type { Celda, Item, Progreso } from '@/api/types'
 import { IconoComponente, tonoDeComponente } from '@/components/Componente'
 import { porcentaje } from '@/utils/formato'
 
@@ -154,110 +154,5 @@ export function ComoRespondes({ datos }: { datos: Progreso['confianza'] }) {
         ])}
       </div>
     </div>
-  )
-}
-
-// ---------------------------------------------------------------- tu resumen
-
-const NOMBRE_DEL_ERROR: Record<string, string> = {
-  'Error cognitivo': 'Ideas por aclarar',
-  'Error de hábito': 'Descuidos',
-  'Error de ansiedad': 'Confiarte',
-}
-
-interface TarjetaDeResumen { clave: string; etiqueta: string; cifra: string; frase: string; fondo: string; colores: [string, string] }
-
-async function imagenDeTarjeta(t: TarjetaDeResumen): Promise<Blob | null> {
-  const ancho = 1080
-  const alto = 1350
-  const lienzo = document.createElement('canvas')
-  lienzo.width = ancho
-  lienzo.height = alto
-  const c = lienzo.getContext('2d')
-  if (!c) return null
-  const fondo = c.createLinearGradient(0, 0, ancho, alto)
-  fondo.addColorStop(0, t.colores[0])
-  fondo.addColorStop(1, t.colores[1])
-  c.fillStyle = fondo
-  c.fillRect(0, 0, ancho, alto)
-  c.fillStyle = 'rgba(255,255,255,0.85)'
-  c.font = 'bold 52px sans-serif'
-  c.fillText(t.etiqueta.toUpperCase(), 90, 220)
-  c.fillStyle = '#ffffff'
-  c.font = 'bold 170px sans-serif'
-  const palabras = t.cifra.split(' ')
-  let y = 480
-  let linea = ''
-  for (const p of palabras) {
-    const prueba = linea ? `${linea} ${p}` : p
-    if (c.measureText(prueba).width > ancho - 180 && linea) { c.fillText(linea, 90, y); y += 180; linea = p } else linea = prueba
-  }
-  c.fillText(linea, 90, y)
-  c.font = '56px sans-serif'
-  c.fillStyle = 'rgba(255,255,255,0.9)'
-  c.fillText(t.frase, 90, y + 120)
-  c.font = 'bold 48px sans-serif'
-  c.fillStyle = '#f5b841'
-  c.fillText('Brújula · Saber 11', 90, alto - 110)
-  return new Promise(resolve => lienzo.toBlob(resolve, 'image/png'))
-}
-
-async function compartirTarjeta(t: TarjetaDeResumen) {
-  const blob = await imagenDeTarjeta(t)
-  if (!blob) return
-  const archivo = new File([blob], `brujula-${t.clave}.png`, { type: 'image/png' })
-  const datos = { files: [archivo], title: t.etiqueta }
-  if (navigator.canShare?.(datos)) {
-    try { await navigator.share(datos) } catch { void 0 }
-    return
-  }
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = archivo.name
-  enlace.click()
-  URL.revokeObjectURL(url)
-}
-
-export function TuResumen({ progreso, errores }: { progreso: Progreso; errores: ErroresDelEstudiante | null }) {
-  const { actividad } = progreso
-  const fuerte = progreso.mapa.filter(c => c.intentos >= 3).sort((a, b) => b.porcentaje - a.porcentaje)[0]
-  const error = errores?.tipoPredominante ? errores.distribucion.find(d => d.tipo === errores.tipoPredominante) : null
-  const tarjetas: TarjetaDeResumen[] = [
-    { clave: 'semana', etiqueta: 'Esta semana', cifra: String(actividad.ejerciciosEstaSemana),
-      frase: `respuestas en ${actividad.diasEstaSemana} ${actividad.diasEstaSemana === 1 ? 'día' : 'días'}`,
-      fondo: 'bg-[linear-gradient(150deg,#3b2fa8,var(--color-violeta-600))]', colores: ['#3b2fa8', '#6b5ce7'] },
-    ...(fuerte ? [{ clave: 'fuerte', etiqueta: 'Tu zona más fuerte', cifra: porcentaje(fuerte.porcentaje),
-      frase: `${fuerte.componente} · ${fuerte.competencia}`,
-      fondo: 'bg-[linear-gradient(150deg,#0b6b63,var(--color-teal-600))]', colores: ['#0b6b63', '#0d9488'] as [string, string] }] : []),
-    ...(error && errores?.tipoPredominante ? [{ clave: 'error', etiqueta: 'Lo que más te pasa', cifra: NOMBRE_DEL_ERROR[errores.tipoPredominante] ?? errores.tipoPredominante,
-      frase: `${porcentaje(error.porcentaje)} de tus errores`,
-      fondo: 'bg-[linear-gradient(150deg,#8a4b06,var(--color-ocre-600))]', colores: ['#8a4b06', '#c2770e'] as [string, string] }] : []),
-    { clave: 'racha', etiqueta: 'Tu racha', cifra: `${actividad.rachaActual} ${actividad.rachaActual === 1 ? 'día' : 'días'}`,
-      frase: `Tu mejor racha: ${actividad.mejorRacha} ${actividad.mejorRacha === 1 ? 'día' : 'días'}`,
-      fondo: 'bg-[linear-gradient(150deg,#0f1a36,#24346b)]', colores: ['#0f1a36', '#24346b'] },
-  ]
-  return (
-    <ul className="-mx-5 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
-      {tarjetas.map(t => (
-        <li key={t.clave} className={cn('relative flex h-[250px] w-[230px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[24px] p-5 text-white shadow-[0_14px_30px_-14px_rgb(0_0_0/0.6)] sm:w-[260px]', t.fondo)}>
-          <span aria-hidden="true" className="absolute -top-10 -right-10 size-36 rounded-full bg-white/10" />
-          <span aria-hidden="true" className="absolute -bottom-14 -left-8 size-32 rounded-full bg-white/5" />
-          <span className="relative text-xs font-bold tracking-[0.1em] uppercase opacity-85">{t.etiqueta}</span>
-          <span className="relative">
-            <span className="block font-titular text-[40px] leading-[1.05] font-bold tracking-[-0.02em]">{t.cifra}</span>
-            <span className="mt-1.5 block text-sm leading-snug opacity-90">{t.frase}</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => void compartirTarjeta(t)}
-            className="relative inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold transition-colors hover:bg-white/25"
-          >
-            <Share2 className="size-3.5" aria-hidden="true" />
-            Compartir
-          </button>
-        </li>
-      ))}
-    </ul>
   )
 }

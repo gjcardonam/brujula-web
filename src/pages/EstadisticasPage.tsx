@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, mensajeDe } from '@/api/client'
-import type { Catalogos, ErroresDelEstudiante, Estadisticas, Item } from '@/api/types'
+import type { Catalogos, Estadisticas, Item } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { Cabecera } from '@/components/Cabecera'
 import { EstadoVacio } from '@/components/EstadoVacio'
-import { EvolucionDeSimulacros, Logros } from '@/components/Progreso'
-import { ComoRespondes, MapaDeZonas, TuResumen } from '@/components/Resumen'
+import { compartirLogro, EvolucionDeSimulacros } from '@/components/Progreso'
+import { ComoRespondes, MapaDeZonas } from '@/components/Resumen'
+import { VitrinaDeLogros } from '@/components/Medallas'
 import { TiposDeError } from '@/components/TiposDeError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -26,15 +27,6 @@ export function EstadisticasPage() {
   const [error, setError] = useState<string | null>(null)
   const [reintento, setReintento] = useState(0)
   const [catalogos, setCatalogos] = useState<{ componentes: Item[]; competencias: Item[] }>({ componentes: [], competencias: [] })
-
-  const [errores, setErrores] = useState<ErroresDelEstudiante | null>(null)
-  useEffect(() => {
-    let vivo = true
-    api<ErroresDelEstudiante>('/estadisticas/errores')
-      .then(e => { if (vivo) setErrores(e) })
-      .catch(() => undefined)
-    return () => { vivo = false }
-  }, [])
 
   useEffect(() => {
     let vivo = true
@@ -124,9 +116,7 @@ export function EstadisticasPage() {
     <div className="animate-entrar space-y-8">
       {cabecera}
 
-      <section aria-label="Tu resumen">
-        <TuResumen progreso={progreso} errores={errores} />
-      </section>
+      <VitrinaDeLogros logros={progreso.logros} onCompartir={l => void compartirLogro(l)} />
 
       {catalogos.componentes.length > 0 && (
         <section aria-labelledby="titulo-mapa" className="space-y-1">
@@ -150,9 +140,7 @@ export function EstadisticasPage() {
         )}
       </Seccion>
 
-      <Seccion id="titulo-logros" titulo="Logros">
-        <Logros logros={progreso.logros} nombre={null} />
-      </Seccion>
+
 
       <TiposDeError />
     </div>

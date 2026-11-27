@@ -1,9 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Award, Lock, Share2 } from 'lucide-react'
-import { cn } from 'cn'
 import type { Logro, Progreso } from '@/api/types'
-import { Button } from '@/components/ui/button'
 import { fecha, porcentaje } from '@/utils/formato'
 
 function cifra(valor: number) {
@@ -149,7 +146,7 @@ async function imagenDelLogro(logro: Logro, nombre: string | null): Promise<Blob
   return new Promise(resolve => lienzo.toBlob(resolve, 'image/png'))
 }
 
-async function compartir(logro: Logro, nombre: string | null) {
+export async function compartirLogro(logro: Logro, nombre: string | null = null) {
   const blob = await imagenDelLogro(logro, nombre)
   if (!blob) return
   const archivo = new File([blob], `logro-${logro.clave}.png`, { type: 'image/png' })
@@ -164,46 +161,4 @@ async function compartir(logro: Logro, nombre: string | null) {
   enlace.download = archivo.name
   enlace.click()
   URL.revokeObjectURL(url)
-}
-
-export function Logros({ logros, nombre }: { logros: Logro[]; nombre: string | null }) {
-  const obtenidos = logros.filter(l => l.obtenidoEn)
-  const pendientes = logros.filter(l => !l.obtenidoEn).sort((a, b) => b.progreso / b.meta - a.progreso / a.meta)
-  return (
-    <div className="space-y-4">
-      <p className="text-sm text-texto-suave">{obtenidos.length} de {logros.length}</p>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {[...obtenidos, ...pendientes].map(l => {
-          const listo = !!l.obtenidoEn
-          return (
-            <li key={l.clave} className={cn('flex items-start gap-3.5 rounded-control-lg border-2 px-4 py-3.5', listo ? 'border-ambar-500 bg-ambar-50' : 'border-borde')}>
-              <span aria-hidden="true" className={cn('grid size-11 shrink-0 place-items-center rounded-full', listo ? 'bg-ambar-500 text-marino-800' : 'bg-hueso text-texto-tenue')}>
-                {listo ? <Award className="size-6" strokeWidth={2.2} /> : <Lock className="size-5" strokeWidth={2.2} />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-base font-bold text-marino-800">{l.nombre}</p>
-                <p className="text-sm text-texto-suave">{l.descripcion}</p>
-                {listo ? (
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="text-xs text-texto-suave">{fecha(l.obtenidoEn)}</span>
-                    <Button type="button" variant="contorno" size="sm" onClick={() => void compartir(l, nombre)}>
-                      <Share2 aria-hidden="true" />
-                      Compartir
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="mt-2">
-                    <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-hueso">
-                      <div className="h-full rounded-full bg-marino-700" style={{ width: `${Math.min(100, (l.progreso * 100) / l.meta)}%` }} />
-                    </div>
-                    <p className="mt-1 text-xs text-texto-suave">{l.progreso} de {l.meta}</p>
-                  </div>
-                )}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
 }
