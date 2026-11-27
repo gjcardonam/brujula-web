@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Brain, Check, ChevronDown, Eye, Lightbulb, Sparkles, Wind, X } from 'lucide-react'
+import { BookOpenText, Check, ChevronDown, Hourglass, Lightbulb, ScanSearch, Sparkles, X } from 'lucide-react'
 import { cn } from 'cn'
 import { urlDeArchivo } from '@/api/client'
 import type { OpcionEstudiante } from '@/api/types'
@@ -9,10 +9,10 @@ import type { TipoDeError } from '@/retro/mensajes'
 // Después de responder ya no hace falta todo el ejercicio: se ve el resultado, las dos opciones que importan
 // (la elegida y la correcta) y la explicación. El enunciado queda a un clic.
 
-const VOZ: Record<TipoDeError, { icono: typeof Brain; circulo: string; burbuja: string; texto: string }> = {
-  'Error cognitivo': { icono: Brain, circulo: 'bg-violeta-600', burbuja: 'border-violeta-200 bg-violeta-50', texto: 'text-violeta-700' },
-  'Error de hábito': { icono: Eye, circulo: 'bg-teal-600', burbuja: 'border-teal-200 bg-teal-50', texto: 'text-teal-700' },
-  'Error de ansiedad': { icono: Wind, circulo: 'bg-ocre-600', burbuja: 'border-ocre-200 bg-ocre-50', texto: 'text-ocre-700' },
+export const VOZ: Record<TipoDeError, { icono: typeof BookOpenText; circulo: string; burbuja: string; texto: string }> = {
+  'Error cognitivo': { icono: BookOpenText, circulo: 'bg-violeta-600', burbuja: 'border-violeta-200 bg-violeta-50', texto: 'text-violeta-700' },
+  'Error de hábito': { icono: ScanSearch, circulo: 'bg-teal-600', burbuja: 'border-teal-200 bg-teal-50', texto: 'text-teal-700' },
+  'Error de ansiedad': { icono: Hourglass, circulo: 'bg-ocre-600', burbuja: 'border-ocre-200 bg-ocre-50', texto: 'text-ocre-700' },
 }
 
 export interface DatosDeRevision {
@@ -33,6 +33,7 @@ export function Revision({
   accionDelMensaje,
   nota,
   abrirEnunciado = 0,
+  plegarExplicacion = false,
 }: {
   datos: DatosDeRevision
   mensaje?: string | null
@@ -40,6 +41,7 @@ export function Revision({
   accionDelMensaje?: ReactNode
   nota?: ReactNode
   abrirEnunciado?: number
+  plegarExplicacion?: boolean
 }) {
   const refEnunciado = useRef<HTMLDetailsElement>(null)
   const [enunciadoAbierto, setEnunciadoAbierto] = useState(false)
@@ -126,20 +128,30 @@ export function Revision({
         )}
       </section>
 
-      <section className="tarjeta animate-entrar px-6 py-5 [animation-delay:300ms]">
-        <h3 className="flex items-center gap-2.5 text-lg font-bold text-marino-800">
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ambar-50 text-ambar-600">
-            <Lightbulb className="size-[18px]" strokeWidth={2.5} />
-          </span>
-          ¿Por qué?
-        </h3>
-        <p className="mt-2.5 text-md leading-relaxed text-marino-800">
-          {datos.retroalimentacionDisponible
-            ? datos.retroalimentacion
-            : 'Todavía no hay una explicación escrita para la opción que elegiste.'}
-        </p>
-        {nota && <p className="mt-3 text-xs text-texto-suave">{nota}</p>}
-      </section>
+      {plegarExplicacion ? (
+        <details className="group tarjeta animate-entrar px-6 py-4 [animation-delay:300ms]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-marino-800 [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2.5">
+              <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ambar-50 text-ambar-600">
+                <Lightbulb className="size-[18px]" strokeWidth={2.5} />
+              </span>
+              ¿Por qué?
+            </span>
+            <ChevronDown aria-hidden="true" className="size-5 transition-transform group-open:rotate-180" strokeWidth={2.5} />
+          </summary>
+          <Explicacion datos={datos} nota={nota} />
+        </details>
+      ) : (
+        <section className="tarjeta animate-entrar px-6 py-5 [animation-delay:300ms]">
+          <h3 className="flex items-center gap-2.5 text-lg font-bold text-marino-800">
+            <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ambar-50 text-ambar-600">
+              <Lightbulb className="size-[18px]" strokeWidth={2.5} />
+            </span>
+            ¿Por qué?
+          </h3>
+          <Explicacion datos={datos} nota={nota} />
+        </section>
+      )}
 
       <details
         ref={refEnunciado}
@@ -171,6 +183,19 @@ export function Revision({
         </ul>
       </details>
     </div>
+  )
+}
+
+function Explicacion({ datos, nota }: { datos: DatosDeRevision; nota?: ReactNode }) {
+  return (
+    <>
+      <p className="mt-2.5 text-md leading-relaxed text-marino-800">
+        {datos.retroalimentacionDisponible
+          ? datos.retroalimentacion
+          : 'Todavía no hay una explicación escrita para esta pregunta.'}
+      </p>
+      {nota && <p className="mt-3 text-xs text-texto-suave">{nota}</p>}
+    </>
   )
 }
 

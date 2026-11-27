@@ -1,4 +1,4 @@
-// Textos de la retroalimentación por tipo de error (propuesta del equipo, sprint 3).
+// Textos de la retroalimentación por tipo de error.
 // {componente} y {confianza} se reemplazan con los datos del ejercicio y del intento.
 
 export type TipoDeError = 'Error cognitivo' | 'Error de hábito' | 'Error de ansiedad'
@@ -12,99 +12,99 @@ interface Textos {
 export const POR_TIPO: Record<TipoDeError, Textos> = {
   'Error cognitivo': {
     normales: [
-      'A mí también me pasó en once. Elegiste esa opción porque tenía lógica, solo que la idea de base no era la correcta. Busca en la explicación el paso donde se cruzó el camino.',
-      'Aquí no faltó esfuerzo, faltó una pieza. La explicación de arriba es esa pieza. Léela con calma y luego probamos con otro parecido.',
-      'Esta confusión es de las más comunes en {componente}. Cuando la entiendes una vez, te sirve para varias preguntas del Saber.',
-      'Equivocarse y entender por qué es de las mejores formas de aprender. Ya diste el primer paso; el segundo es leer la explicación.',
-      'Un minuto leyendo esto vale más que tres ejercicios a la carrera. Mira por qué tu opción no funciona antes de seguir.',
-      'Quédate con la regla que sí funciona y ponla a prueba en el siguiente. Así se aprende, pieza por pieza.',
-      'Lo que eligió tu cabeza tenía sentido, pero aquí no aplica. Fíjate en qué cambia entre tu opción y la correcta.',
-      'No te preocupes por la respuesta, preocúpate por la idea. Si la idea queda clara, las respuestas llegan solas.',
-      'Este tema se aprende justo así: probando, equivocándose y corrigiendo. Lee la explicación y vamos con otro de {componente}.',
-      'Esta pregunta te mostró algo que vale oro: qué te falta repasar. Aprovéchalo leyendo la explicación con calma.',
+      'Revisa la explicación con calma y fíjate en qué paso tu opción se separa de la correcta.',
+      'Esta confusión es muy común en {componente}. Lee la explicación y prueba con otro parecido.',
+      'Compara tu opción con la correcta: ¿qué hiciste distinto?',
+      'Lee el porqué antes de seguir. Si lo entiendes ahora, te sirve para varias preguntas.',
+      'Te faltó una idea para resolverla. Está en la explicación.',
+      'Antes de pasar al siguiente, intenta decir con tus palabras por qué la correcta es la correcta.',
+      'Tu opción tenía sentido, pero aquí no aplica. La explicación te dice por qué.',
+      'Anota la regla que te confundió y repásala. Así no se te vuelve a escapar.',
+      'Vale la pena repasar este tema de {componente}. Después de leer la explicación, prueba con otro.',
+      'Equivocarse aquí está bien, para eso es la práctica. Lee el porqué y sigue.',
     ],
     seguidos: [
-      'Llevas varios en {componente} que no salen. No es mala señal: aquí está lo que más te conviene repasar. ¿Le damos otra vuelta?',
-      '{componente} se está poniendo difícil, y eso es normal. Lee despacio esta explicación; puede ser la que destrabe las demás.',
+      'Llevas varios seguidos en {componente} que no salen. Lee esta explicación con calma, puede que ahí esté lo que te falta.',
+      '{componente} te está costando hoy. Repasa el tema un momento antes de seguir.',
     ],
     anecdotas: [
-      'En once creía que si el lado de un cuadrado se duplicaba, el área también. Lo descubrí revisando un simulacro y nunca se me volvió a olvidar.',
-      'Yo pensaba que el promedio siempre era el mejor resumen de unos datos, hasta que un dato muy grande me dañó todo un ejercicio.',
+      'Un error muy común: pensar que si el lado de un cuadrado se duplica, el área también. En realidad queda cuatro veces más grande.',
+      'A muchos les pasa que usan el promedio cuando hay un dato muy grande que lo sube. En esos casos la mediana describe mejor los datos.',
     ],
   },
   'Error de hábito': {
     normales: [
-      'Esto tú lo sabes hacer. Seguro se te fue un detalle, como un signo, una unidad o un "no" escondido.',
-      'Me pasaba igual: sabía hacerlo, lo hacía rapidísimo y ahí perdía puntos. Vuelve a leer qué te piden.',
-      'No es el tema, es la prisa. Antes de marcar, pregúntate: ¿respondí lo que me preguntaron?',
-      'En el Saber, un descuido vale lo mismo que no saber. Diez segundos de revisión pueden salvarte varios puntos.',
-      'Te reto: en el siguiente, revisa signos y unidades antes de confirmar. Si sale, ya tienes el truco.',
-      'Esto fue un tropezón, no un retroceso. Una mirada más con calma y lo tienes.',
-      'Lo difícil ya lo tienes, que es saber cómo se hace. Lo que falta es lo fácil: leer con calma hasta el final.',
-      'Revisa la pregunta otra vez. Apuesto a que encuentras el detalle en menos de un minuto.',
-      'Las palabras pequeñas cambian todo: "no", "excepto", "a lo sumo", "por lo menos". Vale la pena buscarlas antes de responder.',
-      'Saber hacerlo es la mitad. La otra mitad es hacerlo con cuidado, y eso se entrena igual que las matemáticas.',
+      'Este tema lo manejas. Seguro se te pasó un detalle: un signo, una unidad o un "no" en la pregunta.',
+      'Vuelve a leer qué te preguntan. A veces uno termina respondiendo otra cosa.',
+      'Antes de confirmar, revisa signos y unidades. Son pocos segundos.',
+      'En el Saber, un descuido cuenta igual que no saber. Revisa antes de marcar.',
+      'En el siguiente, lee la pregunta hasta el final antes de mirar las opciones.',
+      'Fue un descuido. Mira el enunciado otra vez y lo vas a encontrar.',
+      'Ojo con palabras como "excepto", "a lo sumo" o "por lo menos". Cambian la respuesta.',
+      'Ya sabes cómo se hace. Solo te falta ir un poco más despacio.',
+      'Revisa la última operación. Muchas veces el error está ahí.',
+      'Si te sobra tiempo, úsalo para revisar. Los descuidos se ven en la segunda lectura.',
     ],
     seguidos: [
-      'Van varios descuidos seguidos. Si llevas rato practicando, puede ser cansancio, y una pausa corta también es estudiar.',
-      'Tu cabeza va más rápido que tus ojos. En los próximos tres ejercicios, lee la pregunta dos veces antes de empezar.',
+      'Van varios descuidos seguidos. Si llevas rato practicando, descansa unos minutos.',
+      'En los próximos ejercicios, lee la pregunta dos veces antes de responder.',
     ],
     anecdotas: [
-      'En mi Saber leí "mayor" donde decía "menor". Desde ese día repaso mentalmente qué me están preguntando.',
-      'Una vez hice todo bien y al final olvidé pasar de centímetros a metros. Desde ahí reviso las unidades de último.',
+      'Un descuido muy común: leer "mayor" donde dice "menor". Subrayar esa palabra ayuda.',
+      'A muchos les pasa que hacen todo bien y al final olvidan pasar de centímetros a metros. Revisa las unidades al terminar.',
     ],
   },
   'Error de ansiedad': {
     normales: [
-      'Esta salió distinta a lo que esperabas. Te cuento algo: estos errores son de los que mejor se corrigen, porque la sorpresa hace que se queden.',
-      'Tener confianza está bien. Solo date un momento antes de confirmar, sobre todo cuando la respuesta te salió muy rápido.',
-      'Yo también respondía todo de una, sin dudar. Aprendí a hacer una última revisión y me fue mejor. Pruébalo en el siguiente.',
-      'Esta te sorprendió, y eso es bueno: lo que nos sorprende es lo que más recordamos. Mira en qué paso se separó tu camino del correcto.',
-      'Si alguna vez dudas, márcalo así. Tu confianza real nos ayuda a mostrarte qué repasar.',
-      'Tranqui, una respuesta no define cómo te va a ir. Revisa la explicación y sigamos.',
-      'Cuando algo se siente muy fácil, vale la pena mirarlo dos veces. A veces la pregunta tiene una trampa pequeña.',
-      'Ir con confianza es bueno; ir con confianza y revisando es mejor. Ese hábito hace la diferencia en el Saber.',
-      'Lee la explicación sin afán. Con una sola idea clara para el próximo ejercicio es suficiente.',
-      'Tu seguridad es una fortaleza. Solo falta acompañarla de una última mirada antes de confirmar.',
+      'Estabas seguro y no salió. Estos errores se corrigen rápido porque sorprenden. Lee la explicación.',
+      'Cuando una respuesta sale muy rápido, vale la pena revisarla una vez más.',
+      'Mira en qué paso tu razonamiento se fue por otro lado.',
+      'Si dudas, márcalo. Así tus estadísticas muestran mejor qué repasar.',
+      'Una respuesta no define cómo te va a ir. Revisa la explicación y sigue.',
+      'Si una pregunta se ve demasiado fácil, léela otra vez. A veces tiene una trampa.',
+      'Antes de confirmar, pregúntate por qué descartaste las otras opciones.',
+      'Lee la explicación con calma. Con una idea clara para el siguiente es suficiente.',
+      'Confiar en ti está bien. Solo agrega una última revisión antes de confirmar.',
+      'Tómate unos segundos más en el próximo, sobre todo si te parece obvio.',
     ],
     seguidos: [
-      'Llevas varias en {componente} que parecían claras y no salieron. Puede haber una idea que se siente bien pero no es; lee despacio la próxima explicación.',
-      'Hagamos algo distinto en el próximo: antes de confirmar, explícate en una frase por qué esa es la respuesta.',
+      'Ya van varias en {componente} que parecían claras y no salieron. Puede que haya una idea que das por segura y no lo es. Lee despacio la explicación.',
+      'En el próximo, antes de confirmar, explica en una frase por qué esa es la respuesta.',
     ],
     anecdotas: [
-      'En un simulacro respondí las primeras diez en cinco minutos, sin dudar. Fallé cuatro. Desde ahí reviso siempre la última operación.',
-      'Me pasaba que entre más fácil se veía una pregunta, más rápido respondía. Aprendí a contar hasta cinco antes de marcar.',
+      'Pasa mucho en los simulacros: responder las primeras preguntas muy rápido y fallar varias. Revisar la última operación ayuda.',
+      'Un truco que sirve: cuando una pregunta se ve muy fácil, cuenta hasta cinco antes de marcar.',
     ],
   },
 }
 
 export const AL_ACERTAR = {
   confianzaBaja: [
-    '¡Acertaste aunque dudabas! Sabes más de {componente} de lo que crees.',
-    'Dudaste y aun así llegaste. La próxima vez confía un poco más en tu procedimiento.',
-    'Esa duda te la puedes ir quitando: en {componente} vas mejor de lo que piensas.',
+    'Acertaste aunque dudabas. Lee la explicación para estar seguro la próxima vez.',
+    'Bien. Sabes más de {componente} de lo que crees.',
+    'Correcto. Revisa el porqué para quitarte la duda.',
   ],
   confianzaMedia: [
-    'Bien resuelto. Cada acierto así te da más seguridad para el siguiente.',
-    'Correcto. Vas armando el camino.',
+    'Bien resuelto.',
+    'Correcto. Sigue así.',
   ],
   confianzaAlta: [
-    'Lo tenías claro. ¡Sigue!',
-    'Bien. Vamos por el siguiente.',
-    'Así se hace: claro y con confianza.',
-    'Este tema ya es tuyo. Vamos por otro.',
+    'Bien, lo tenías claro.',
+    'Correcto. Vamos con el siguiente.',
+    'Muy bien.',
+    'Así es.',
   ],
   despuesDeUnError: [
-    'Ese costó, pero salió.',
-    '¿Ves? Corregiste el camino.',
-    'Eso es aprender de verdad: te equivocaste, revisaste y lo lograste.',
+    'Esta sí salió.',
+    'Bien, ahora sí.',
+    'Correcto. Ya le estás cogiendo el tiro.',
   ],
 }
 
 export const MOMENTOS = {
-  primerEjercicio: 'Arrancamos. Si algo no sale, aquí estamos para mostrarte por dónde va el camino.',
-  pausa: 'Llevas un buen rato practicando. Una pausa de cinco minutos ayuda a que lo aprendido se quede.',
-  regreso: 'Qué bueno verte de nuevo. Arranquemos con uno de {componente} para calentar.',
+  primerEjercicio: 'Aquí no hay reloj. Si fallas, verás por qué y qué repasar.',
+  pausa: 'Llevas un buen rato practicando. Descansa cinco minutos y sigue.',
+  regreso: 'Qué bueno verte otra vez. Empieza con uno de {componente}.',
 }
 
 export function esTipoConTarjeta(tipo: string | null): tipo is TipoDeError {

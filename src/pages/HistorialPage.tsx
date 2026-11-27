@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { cn } from 'cn'
 import { api, mensajeDe, urlDeArchivo } from '@/api/client'
-import type { IntentoDetalle, IntentoResumen, OpcionRevisada, Pagina } from '@/api/types'
+import type { IntentoDetalle, IntentoResumen, OpcionRevisada, Pagina, ResumenSimulacro } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { Cabecera } from '@/components/Cabecera'
 import { IconoComponente, tonoDeComponente } from '@/components/Componente'
@@ -10,9 +10,11 @@ import { EstadoVacio } from '@/components/EstadoVacio'
 import { FranjaDeCorreccion } from '@/components/FranjaDeCorreccion'
 import { cajaDeOpcion, ContenidoDeOpcion, estiloOpcion, type EstadoOpcion } from '@/components/Opciones'
 import { Paginacion } from '@/components/Paginacion'
+import { palabraDeConfianza } from '@/components/SelectorDeConfianza'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { fechaHora } from '@/utils/formato'
+import { FilaSimulacro } from '@/pages/SimulacrosPage'
 
 function estadoOpcion(o: OpcionRevisada): EstadoOpcion {
   if (o.esCorrecta) return 'correcta'
@@ -67,6 +69,7 @@ export function HistorialPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const pagina = Number(params.get('pagina') ?? 0)
+  const verSimulacros = params.get('ver') === 'simulacros'
 
   const [datos, setDatos] = useState<Pagina<IntentoResumen> | null>(null)
   const [cargandoLista, setCargandoLista] = useState(true)
@@ -88,12 +91,13 @@ export function HistorialPage() {
   useEffect(() => {
     let vivo = true
     setCargandoLista(true)
+    if (verSimulacros) return
     api<Pagina<IntentoResumen>>(`/intentos/mios?pagina=${pagina}`)
       .then(d => { if (vivo) { setDatos(d); setError(null) } })
       .catch(e => { if (vivo) { setDatos(null); setError(mensajeDe(e)) } })
       .finally(() => { if (vivo) setCargandoLista(false) })
     return () => { vivo = false }
-  }, [pagina])
+  }, [pagina, verSimulacros])
 
   useEffect(() => {
     if (!id) { setDetalle(null); return }
@@ -114,11 +118,32 @@ export function HistorialPage() {
         tono="teal"
         etiqueta="Tu recorrido"
         titulo="Historial"
-        descripcion="Tus intentos, del más reciente al más antiguo. Cada intento se conserva como un registro independiente."
+        descripcion="Lo que has respondido, del más reciente al más antiguo."
       />
+
+      <div role="tablist" aria-label="Qué historial ver" className="flex gap-2">
+        {[{ clave: false, nombre: 'Ejercicios' }, { clave: true, nombre: 'Simulacros' }].map(p => (
+          <button
+            key={p.nombre}
+            type="button"
+            role="tab"
+            aria-selected={verSimulacros === p.clave}
+            onClick={() => setParams(p.clave ? { ver: 'simulacros' } : {})}
+            className={cn(
+              'inline-flex h-11 items-center rounded-full border-2 px-5 text-sm font-bold transition-colors',
+              verSimulacros === p.clave
+                ? 'border-white bg-white text-marino-800'
+                : 'border-white/30 text-white hover:border-white/60',
+            )}
+          >
+            {p.nombre}
+          </button>
+        ))}
+      </div>
 
       {error && <Aviso>{error}</Aviso>}
 
+      {verSimulacros ? <HistorialDeSimulacros /> : (
       <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
         <section className="panel min-w-0 space-y-5 p-6 sm:p-7">
           <h2 className="text-xl font-bold text-marino-800">Intentos registrados</h2>
@@ -296,7 +321,7 @@ export function HistorialPage() {
                     )}
                   </>
                 }
-                nota={`Nivel de confianza registrado: ${detalle.nivelConfianza} de 5`}
+                nota={`Marcaste «${palabraDeConfianza(detalle.nivelConfianza)}»`}
               />
 
               <p className="text-xs text-texto-suave">El detalle muestra los datos tal como se registraron en su momento.</p>
@@ -305,6 +330,52 @@ export function HistorialPage() {
           )}
         </section>
       </div>
+      )}
     </div>
+  )
+}
+
+function HistorialDeSimulacros() {
+  const [params, setParams] = useSearchParams()
+  const pagina = Number(params.get('pagina') ?? 0)
+  const [datos, setDatos] = useState<Pagina<ResumenSimulacro> | null>(null)
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let vivo = true
+    setCargando(true)
+    api<Pagina<ResumenSimulacro>>(`/simulacros/mios?pagina=${pagina}`)
+      .then(d => { if (vivo) { setDatos(d); setError(null) } })
+      .catch(e => { if (vivo) { setDatos(null); setError(mensajeDe(e)) } })
+      .finally(() => { if (vivo) setCargando(false) })
+    return () => { vivo = false }
+  }, [pagina])
+
+  return (
+    <section aria-label="Simulacros terminados" aria-busy={cargando} className="space-y-3">
+      {error && <Aviso>{error}</Aviso>}
+      {cargando && Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-[76px] w-full rounded-tarjeta-lg" />)}
+      {!cargando && datos && datos.contenido.length === 0 && (
+        <EstadoVacio
+          titulo="Aún no has terminado ningún simulacro"
+          descripcion="Cuando termines uno, aquí vas a ver su resultado."
+          accion={<Button asChild variant="acento"><Link to="/simulacros">Hacer un simulacro</Link></Button>}
+        />
+      )}
+      {!cargando && datos && datos.contenido.length > 0 && (
+        <ul className="space-y-3">
+          {datos.contenido.map(s => <FilaSimulacro key={s.id} s={s} />)}
+        </ul>
+      )}
+      {!cargando && datos && datos.totalPaginas > 1 && (
+        <Paginacion
+          pagina={datos.pagina}
+          totalPaginas={datos.totalPaginas}
+          onCambiar={p => setParams({ ver: 'simulacros', pagina: String(p) })}
+          etiqueta="Paginación de tus simulacros"
+        />
+      )}
+    </section>
   )
 }

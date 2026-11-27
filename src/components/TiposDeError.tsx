@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Brain, ChevronDown, Eye, Lightbulb, RefreshCw, Wind } from 'lucide-react'
+import { ArrowRight, BookOpen, BookOpenText, ChevronDown, Hourglass, Lightbulb, RefreshCw, ScanSearch } from 'lucide-react'
 import { cn } from 'cn'
 import { api, mensajeDe } from '@/api/client'
 import type { ErroresDelEstudiante } from '@/api/types'
@@ -14,7 +14,7 @@ import { pct } from '@/utils/formato'
 
 const TIPOS = [
   {
-    tipo: 'Error cognitivo', nombre: 'Ideas por aclarar', etiqueta: 'Cognitivo', icono: Brain,
+    tipo: 'Error cognitivo', nombre: 'Ideas por aclarar', etiqueta: 'Cognitivo', icono: BookOpenText,
     color: 'var(--color-violeta-600)', fondo: 'bg-violeta-50', borde: 'border-violeta-200', texto: 'text-violeta-700',
     descripcion: 'No venías acertando en ese tema. Lo más probable es que haga falta repasar la teoría.',
     pista: 'Repasa el concepto antes de seguir practicando.',
@@ -22,7 +22,7 @@ const TIPOS = [
     pasos: ['Abre el ejercicio en tu historial y lee por qué tu opción no era la correcta.', 'Repasa el tema: la definición, la fórmula o el procedimiento.', 'Resuelve otro ejercicio del mismo componente.'],
   },
   {
-    tipo: 'Error de hábito', nombre: 'Lo sabes, pero se te escapan detalles', etiqueta: 'Hábito', icono: Eye,
+    tipo: 'Error de hábito', nombre: 'Lo sabes, pero se te escapan detalles', etiqueta: 'Hábito', icono: ScanSearch,
     color: 'var(--color-teal-600)', fondo: 'bg-teal-50', borde: 'border-teal-200', texto: 'text-teal-700',
     descripcion: 'Fallaste en un tema en el que venías acertando. Suele ser un signo, una unidad o una pregunta leída muy rápido.',
     pista: 'Lee el enunciado con calma antes de responder.',
@@ -30,7 +30,7 @@ const TIPOS = [
     pasos: ['Identifica qué te piden calcular antes de empezar.', 'Revisa signos, unidades, decimales y porcentajes.', 'Antes de confirmar, mira si el resultado tiene sentido.'],
   },
   {
-    tipo: 'Error de ansiedad', nombre: 'Con confianza, pero no salió', etiqueta: 'Ansiedad', icono: Wind,
+    tipo: 'Error de ansiedad', nombre: 'Con confianza, pero no salió', etiqueta: 'Ansiedad', icono: Hourglass,
     color: 'var(--color-ocre-600)', fondo: 'bg-ocre-50', borde: 'border-ocre-200', texto: 'text-ocre-700',
     descripcion: 'Marcaste confianza alta y la respuesta era otra. Pasa mucho cuando se responde rápido.',
     pista: 'Practica con tiempo, como en la prueba.',
@@ -117,7 +117,7 @@ export function TiposDeError() {
   return <div className="space-y-5">
     <section aria-labelledby="patrones-titulo" className="space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div><h2 id="patrones-titulo" className="text-xl font-bold text-white sm:text-2xl">Tipos de error</h2><p className="mt-1 text-sm text-sobre-fondo-suave">Por qué fallaste, no solo cuántas veces. Filtra por componente para ver dónde se concentran.</p></div>
+        <div><h2 id="patrones-titulo" className="text-xl font-bold text-white sm:text-2xl">Tipos de error</h2><p className="mt-1 text-sm text-sobre-fondo-suave">Cómo se reparten tus respuestas incorrectas.</p></div>
         <Campo etiqueta="Componente" className="w-full sm:w-60">
           {p => (
             <Select value={componente || TODOS} onValueChange={v => setComponente(v === TODOS ? '' : v)}>

@@ -4,6 +4,7 @@ import { cn } from 'cn'
 import type { ComponenteConteo, Tarjeta } from '@/api/types'
 import { IconoComponente, tonoDeComponente } from '@/components/Componente'
 import { Skeleton } from '@/components/ui/skeleton'
+import { descansando, faltaPara } from '@/utils/formato'
 
 const DIAMETRO = 52
 const SEPARACION = 26
@@ -41,6 +42,7 @@ export function RutaDeComponente({
   const pista = useRef<HTMLUListElement>(null)
   const cabidos = useNodosQueCaben(pista)
   const nodos = ejercicios.slice(0, cabidos)
+  const primeroLibre = nodos.findIndex(e => !descansando(e))
   const lista = `/banco?componente=${componente.id}`
 
   return (
@@ -65,18 +67,28 @@ export function RutaDeComponente({
           {nodos.map((e, i) => (
             <li key={e.id} className="flex shrink-0 items-center">
               {i > 0 && <span aria-hidden="true" className={cn('h-[3px] w-[26px] shrink-0', tono.linea)} />}
+              {descansando(e) ? (
+                <span
+                  title={`Vuelve ${faltaPara(e.disponibleDesde)}`}
+                  aria-label={`Ejercicio ${e.numero}, vuelve ${faltaPara(e.disponibleDesde)}`}
+                  className="grid size-[52px] shrink-0 place-items-center rounded-full border-2 border-dashed border-borde-fuerte font-titular text-lg font-bold text-texto-tenue"
+                >
+                  <span aria-hidden="true">{e.numero}</span>
+                </span>
+              ) : (
               <Link
                 to={`/ejercicios/${e.id}?componente=${componente.id}`}
                 aria-label={`Ejercicio ${e.numero} de ${componente.nombre}, nivel ${e.nivel.toLowerCase()}`}
                 className={cn(
                   'grid size-[52px] shrink-0 place-items-center rounded-full font-titular text-lg font-bold transition-transform',
-                  i === 0
+                  i === primeroLibre
                     ? cn('text-white', tono.fondoSolido, tono.peso, tono.anillo, 'active:translate-y-[2px] active:shadow-none')
                     : cn(tono.fondoSuave, tono.texto, 'hover:scale-105'),
                 )}
               >
                 <span aria-hidden="true">{e.numero}</span>
               </Link>
+              )}
             </li>
           ))}
         </ul>
