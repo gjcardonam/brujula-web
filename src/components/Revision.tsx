@@ -15,6 +15,23 @@ export const VOZ: Record<TipoDeError, { icono: typeof BookOpenText; circulo: str
   'Error de ansiedad': { icono: Hourglass, circulo: 'bg-ocre-600', burbuja: 'border-ocre-200 bg-ocre-50', texto: 'text-ocre-700' },
 }
 
+const MARGEN = 16
+
+/** Desplaza para que se vea completo el enunciado (título, texto e imagen), sin quedar debajo de la barra fija. */
+function mostrarEnunciadoCompleto(detalles: HTMLDetailsElement) {
+  const final = detalles.querySelector('[data-fin-enunciado]') ?? detalles
+  const arriba = detalles.getBoundingClientRect().top
+  const abajo = final.getBoundingClientRect().bottom
+  const barra = document.querySelector('[data-barra-continuar]')?.getBoundingClientRect().height ?? 0
+  const limite = window.innerHeight - barra - MARGEN
+  if (abajo - arriba > limite - MARGEN) {
+    window.scrollBy({ top: arriba - MARGEN, behavior: 'smooth' })
+    return
+  }
+  if (arriba >= MARGEN && abajo <= limite) return
+  window.scrollBy({ top: Math.min(abajo - limite, arriba - MARGEN), behavior: 'smooth' })
+}
+
 export interface DatosDeRevision {
   enunciado: string
   imagenEnunciado: string | null
@@ -54,8 +71,22 @@ export function Revision({
   useEffect(() => {
     if (!abrirEnunciado) return
     setEnunciadoAbierto(true)
-    refEnunciado.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    refEnunciado.current?.querySelector('summary')?.focus({ preventScroll: true })
+    if (refEnunciado.current) refEnunciado.current.open = true
+    let cancelado = false
+    // Se espera a que el bloque abierto tenga su tamaño real (incluida la imagen) antes de desplazar.
+    requestAnimationFrame(() => {
+      const detalles = refEnunciado.current
+      const imagen = detalles?.querySelector('img')
+      const listo = imagen && !imagen.complete
+        ? new Promise(resolver => { imagen.addEventListener('load', resolver, { once: true }); imagen.addEventListener('error', resolver, { once: true }) })
+        : Promise.resolve()
+      void listo.then(() => {
+        if (cancelado || !detalles) return
+        detalles.querySelector('summary')?.focus({ preventScroll: true })
+        mostrarEnunciadoCompleto(detalles)
+      })
+    })
+    return () => { cancelado = true }
   }, [abrirEnunciado])
 
   return (
@@ -163,14 +194,16 @@ export function Revision({
           {enunciadoAbierto ? 'Ocultar el enunciado' : 'Ver el enunciado y todas las opciones'}
           <ChevronDown aria-hidden="true" className="size-5 transition-transform group-open:rotate-180" strokeWidth={2.5} />
         </summary>
-        <p className="mt-4 text-md leading-relaxed whitespace-pre-line text-marino-800">{datos.enunciado}</p>
+        <div data-fin-enunciado>
+          <p className="mt-4 text-md leading-relaxed whitespace-pre-line text-marino-800">{datos.enunciado}</p>
         {datos.imagenEnunciado && (
           <img
             src={urlDeArchivo(datos.imagenEnunciado)}
             alt="Ilustración del enunciado"
-            className="mt-4 max-h-[420px] w-full rounded-tarjeta border border-borde object-contain"
+            className="mt-4 max-h-[min(420px,45vh)] w-full rounded-tarjeta border border-borde object-contain"
           />
         )}
+        </div>
         <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
           {datos.opciones.map(o => {
             const estado = o.id === datos.idOpcionCorrecta ? 'correcta' : o.id === datos.idOpcionSeleccionada ? 'incorrecta' : 'descartada'
@@ -211,6 +244,7 @@ export function BarraDeContinuar({
 }) {
   return (
     <div
+      data-barra-continuar
       className={cn(
         'fixed inset-x-0 bottom-0 z-30 border-t-2 bg-superficie/95 px-5 py-4 backdrop-blur-md animate-subir-franja sm:px-10',
         correcto ? 'border-exito-200' : 'border-error-200',
