@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, BookOpen, ChevronDown, BookOpenText, CheckCheck, CircleHelp, ClipboardList, Coffee, Hand, Highlighter, Hourglass,
+  ArrowRight, BookOpen, BookOpenText, CheckCheck, CircleHelp, ClipboardList, Coffee, Hand, Highlighter, Hourglass,
   Lightbulb, ListX, MessageCircle, PenLine, RefreshCw, Repeat, Ruler, ScanSearch, Search, SkipForward, Table, Target,
   Timer, Wind, type LucideIcon,
 } from 'lucide-react'
@@ -12,50 +12,81 @@ import { Aviso } from '@/components/Aviso'
 import { IconoComponente } from '@/components/Componente'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { pct } from '@/utils/formato'
 
-interface Recomendacion { icono: LucideIcon; titulo: string; texto: string }
+interface Recomendacion { icono: LucideIcon; titulo: string; texto: string; pasos: string[]; ejemplo: string }
 
 const RECOMENDACIONES: Record<string, { practica: Recomendacion[]; examen: Recomendacion[] }> = {
   'Error cognitivo': {
     practica: [
-      { icono: BookOpen, titulo: 'Repasa el tema desde la base', texto: 'Cuando una idea no está clara, practicar más ejercicios no ayuda mucho. Busca la definición o la fórmula del tema, mira un ejemplo resuelto y cópialo paso a paso en tu cuaderno, diciendo en voz baja qué haces en cada paso.' },
-      { icono: PenLine, titulo: 'Aprende de cada error', texto: 'Después de fallar, lee la explicación completa de la opción correcta y escribe en una frase qué idea te faltó, por ejemplo: «el área se multiplica, no se suma». Ese cuaderno de errores es lo mejor para repasar antes del examen.' },
-      { icono: Repeat, titulo: 'Practica en bloque', texto: 'Elige un componente y haz ejercicios seguidos de ese mismo tema. Cuando aciertes 4 de 5 seguidos, cambia de tema. Así la idea se fija antes de mezclarla con otras.' },
-      { icono: MessageCircle, titulo: 'Explícaselo a alguien', texto: 'Intenta explicarle el tema a un compañero o a alguien de tu casa sin mirar el cuaderno. Si te trabas, ahí está lo que te falta repasar.' },
+      { icono: BookOpen, titulo: 'Repasa el tema desde la base', texto: 'Cuando una idea no está clara, practicar más ejercicios no ayuda mucho. Busca la definición o la fórmula del tema, mira un ejemplo resuelto y cópialo paso a paso en tu cuaderno, diciendo en voz baja qué haces en cada paso.', pasos: ['Busca la definición o la fórmula del tema.', 'Mira un ejemplo resuelto completo.', 'Cópialo en tu cuaderno explicando cada paso.'], ejemplo: 'Si fallaste en áreas, repasa primero qué es el área y por qué se mide en unidades cuadradas.' },
+      { icono: PenLine, titulo: 'Aprende de cada error', texto: 'Después de fallar, lee la explicación completa de la opción correcta y escribe en una frase qué idea te faltó, por ejemplo: «el área se multiplica, no se suma». Ese cuaderno de errores es lo mejor para repasar antes del examen.', pasos: ['Lee la explicación de la opción correcta.', 'Escribe en una frase la idea que te faltó.', 'Repasa esas frases antes de cada simulacro.'], ejemplo: '«Para pasar de cm² a m² se divide entre 10.000, no entre 100.»' },
+      { icono: Repeat, titulo: 'Practica en bloque', texto: 'Elige un componente y haz ejercicios seguidos de ese mismo tema. Cuando aciertes 4 de 5 seguidos, cambia de tema. Así la idea se fija antes de mezclarla con otras.', pasos: ['Elige un solo componente.', 'Haz ejercicios seguidos de ese tema.', 'Cuando aciertes 4 de 5, cambia de tema.'], ejemplo: 'Hoy solo Geometría hasta acertar 4 de 5; mañana Estadística.' },
+      { icono: MessageCircle, titulo: 'Explícaselo a alguien', texto: 'Intenta explicarle el tema a un compañero o a alguien de tu casa sin mirar el cuaderno. Si te trabas, ahí está lo que te falta repasar.', pasos: ['Elige un tema que creas que ya entendiste.', 'Explícalo en voz alta sin mirar el cuaderno.', 'Donde te trabes, ahí está lo que debes repasar.'], ejemplo: 'Explícale a alguien cómo se calcula un promedio y por qué a veces engaña.' },
     ],
     examen: [
-      { icono: SkipForward, titulo: 'Empieza por lo que sabes', texto: 'En el examen todas las preguntas valen lo mismo. Si una te bloquea más de un par de minutos, márcala, sigue con las que sí sabes y vuelve a ella al final con más calma.' },
-      { icono: ListX, titulo: 'Descarta lo imposible', texto: 'Aunque no sepas el procedimiento, casi siempre puedes descartar opciones que no tienen sentido con los datos: un valor negativo, un porcentaje mayor a 100 o una unidad que no corresponde. Entre dos opciones tienes más probabilidad que entre cuatro.' },
-      { icono: Table, titulo: 'Usa lo que te dan', texto: 'Antes de pensar en fórmulas, mira bien la tabla, la gráfica o el texto. Muchas preguntas del Saber traen ahí el dato o la pista que necesitas.' },
+      { icono: SkipForward, titulo: 'Empieza por lo que sabes', texto: 'En el examen todas las preguntas valen lo mismo. Si una te bloquea más de un par de minutos, márcala, sigue con las que sí sabes y vuelve a ella al final con más calma.', pasos: ['Lee la pregunta una vez con calma.', 'Si en dos minutos no ves el camino, márcala.', 'Sigue con las demás y vuelve al final.'], ejemplo: 'Responder cinco preguntas que sabes vale más que quedarte diez minutos en una.' },
+      { icono: ListX, titulo: 'Descarta lo imposible', texto: 'Aunque no sepas el procedimiento, casi siempre puedes descartar opciones que no tienen sentido con los datos: un valor negativo, un porcentaje mayor a 100 o una unidad que no corresponde. Entre dos opciones tienes más probabilidad que entre cuatro.', pasos: ['Lee las cuatro opciones.', 'Tacha las que no tienen sentido con los datos.', 'Decide entre las que quedan.'], ejemplo: 'Si te piden una probabilidad, cualquier opción mayor que 1 está descartada.' },
+      { icono: Table, titulo: 'Usa lo que te dan', texto: 'Antes de pensar en fórmulas, mira bien la tabla, la gráfica o el texto. Muchas preguntas del Saber traen ahí el dato o la pista que necesitas.', pasos: ['Mira títulos, ejes y unidades de la tabla o la gráfica.', 'Ubica el dato que se relaciona con la pregunta.', 'Úsalo antes de buscar fórmulas.'], ejemplo: 'En una gráfica de barras, muchas veces la respuesta sale de comparar dos barras.' },
     ],
   },
   'Error de hábito': {
     practica: [
-      { icono: ClipboardList, titulo: 'Lleva la cuenta de tus descuidos', texto: 'Cada vez que falles por un descuido, anota cuál fue: un signo, una unidad, un porcentaje mal leído. En una semana vas a ver cuál se te repite, y ese es el que debes revisar siempre.' },
-      { icono: Target, titulo: 'Una revisión fija', texto: 'Crea una costumbre: antes de confirmar cualquier respuesta, vuelve a leer la última línea de la pregunta. Si haces siempre lo mismo, en el examen te sale sin pensarlo.' },
-      { icono: Coffee, titulo: 'No practiques cansado', texto: 'Los descuidos aumentan con el cansancio. Si empiezas a fallar cosas que sabes, para cinco minutos, toma agua y vuelve. Rinde más practicar 30 minutos concentrado que una hora cansado.' },
+      { icono: ClipboardList, titulo: 'Lleva la cuenta de tus descuidos', texto: 'Cada vez que falles por un descuido, anota cuál fue: un signo, una unidad, un porcentaje mal leído. En una semana vas a ver cuál se te repite, y ese es el que debes revisar siempre.', pasos: ['Cada vez que falles por un descuido, anota qué fue.', 'Al final de la semana, cuenta cuál se repite.', 'Ese es el que vas a revisar siempre.'], ejemplo: '«Signo: 4 veces. Unidades: 2 veces.» Ya sabes qué revisar primero.' },
+      { icono: Target, titulo: 'Una revisión fija', texto: 'Crea una costumbre: antes de confirmar cualquier respuesta, vuelve a leer la última línea de la pregunta. Si haces siempre lo mismo, en el examen te sale sin pensarlo.', pasos: ['Antes de confirmar, vuelve a la última línea de la pregunta.', 'Pregúntate: ¿respondí eso?', 'Hazlo en todos los ejercicios, aunque parezcan fáciles.'], ejemplo: 'Te piden el área y calculaste el perímetro: la revisión fija lo detecta a tiempo.' },
+      { icono: Coffee, titulo: 'No practiques cansado', texto: 'Los descuidos aumentan con el cansancio. Si empiezas a fallar cosas que sabes, para cinco minutos, toma agua y vuelve. Rinde más practicar 30 minutos concentrado que una hora cansado.', pasos: ['Practica en bloques de 25 a 30 minutos.', 'Si fallas dos cosas que sabes, para.', 'Descansa cinco minutos y vuelve.'], ejemplo: 'Mejor tres bloques cortos en el día que una hora seguida al final de la noche.' },
     ],
     examen: [
-      { icono: Highlighter, titulo: 'Subraya qué te piden', texto: 'Antes de resolver, subraya lo que te piden: un total, una diferencia, un porcentaje, el mayor o el menor. Muchos descuidos vienen de responder bien otra pregunta.' },
-      { icono: Search, titulo: 'Ojo con las palabras pequeñas', texto: 'Palabras como «no», «excepto», «a lo sumo» o «por lo menos» cambian por completo la respuesta. Cuando las veas, enciérralas para no pasarlas por alto.' },
-      { icono: Ruler, titulo: 'Revisa las unidades', texto: 'Antes de marcar, mira en qué unidades te piden el resultado: centímetros o metros, minutos u horas, número o porcentaje. Varias opciones incorrectas son la respuesta correcta en otra unidad.' },
-      { icono: CheckCheck, titulo: '¿Tiene sentido?', texto: 'Compara tu resultado con los datos: un precio negativo, una edad de 200 años o un porcentaje de 150 te avisan que algo falló en el camino.' },
+      { icono: Highlighter, titulo: 'Subraya qué te piden', texto: 'Antes de resolver, subraya lo que te piden: un total, una diferencia, un porcentaje, el mayor o el menor. Muchos descuidos vienen de responder bien otra pregunta.', pasos: ['Lee la pregunta completa.', 'Subraya lo que piden: total, diferencia, porcentaje.', 'Resuelve con eso a la vista.'], ejemplo: '«¿Cuántos estudiantes NO aprobaron?»: subraya el NO antes de calcular.' },
+      { icono: Search, titulo: 'Ojo con las palabras pequeñas', texto: 'Palabras como «no», «excepto», «a lo sumo» o «por lo menos» cambian por completo la respuesta. Cuando las veas, enciérralas para no pasarlas por alto.', pasos: ['Busca «no», «excepto», «a lo sumo» o «por lo menos».', 'Enciérralas.', 'Vuelve a leer la pregunta con ellas en mente.'], ejemplo: '«A lo sumo 3» incluye 0, 1, 2 y 3.' },
+      { icono: Ruler, titulo: 'Revisa las unidades', texto: 'Antes de marcar, mira en qué unidades te piden el resultado: centímetros o metros, minutos u horas, número o porcentaje. Varias opciones incorrectas son la respuesta correcta en otra unidad.', pasos: ['Mira en qué unidad viene cada dato.', 'Mira en qué unidad piden la respuesta.', 'Convierte antes de marcar.'], ejemplo: 'Si los datos están en centímetros y la respuesta en metros, divide entre 100.' },
+      { icono: CheckCheck, titulo: '¿Tiene sentido?', texto: 'Compara tu resultado con los datos: un precio negativo, una edad de 200 años o un porcentaje de 150 te avisan que algo falló en el camino.', pasos: ['Cuando tengas un resultado, compáralo con los datos.', 'Pregúntate si el tamaño es razonable.', 'Si no lo es, revisa la última operación.'], ejemplo: 'Si un descuento te da un precio mayor que el original, algo falló.' },
     ],
   },
   'Error de ansiedad': {
     practica: [
-      { icono: Lightbulb, titulo: 'Corrige la idea equivocada', texto: 'Cuando falles estando seguro, no basta con ver la respuesta correcta. Escribe la regla que creías cierta y, al lado, cómo es en realidad. Así esa idea equivocada no vuelve a aparecer.' },
-      { icono: CircleHelp, titulo: 'Marca tu confianza con honestidad', texto: 'Marca «Seguro» solo si podrías explicar por qué esa es la respuesta. Si marcas con honestidad, tus estadísticas te muestran lo que de verdad sabes y lo que todavía no.' },
-      { icono: Timer, titulo: 'Haz simulacros', texto: 'Los simulacros te acostumbran a responder con el reloj encima sin precipitarte. Empieza con uno corto de 30 minutos y aumenta el tiempo cuando te sientas cómodo.' },
+      { icono: Lightbulb, titulo: 'Corrige la idea equivocada', texto: 'Cuando falles estando seguro, no basta con ver la respuesta correcta. Escribe la regla que creías cierta y, al lado, cómo es en realidad. Así esa idea equivocada no vuelve a aparecer.', pasos: ['Escribe la regla que creías cierta.', 'Al lado, escribe cómo es en realidad.', 'Resuelve otro ejercicio usando la regla correcta.'], ejemplo: 'Creía: «si el lado se duplica, el área se duplica». En realidad: «el área queda cuatro veces más grande».' },
+      { icono: CircleHelp, titulo: 'Marca tu confianza con honestidad', texto: 'Marca «Seguro» solo si podrías explicar por qué esa es la respuesta. Si marcas con honestidad, tus estadísticas te muestran lo que de verdad sabes y lo que todavía no.', pasos: ['Antes de marcar «Seguro», piensa si podrías explicarlo.', 'Si dudas, marca «Casi seguro» o «Más o menos».', 'Revisa en tus estadísticas dónde te confías.'], ejemplo: 'Si aciertas solo la mitad de lo que marcas «Seguro», te estás confiando.' },
+      { icono: Timer, titulo: 'Haz simulacros', texto: 'Los simulacros te acostumbran a responder con el reloj encima sin precipitarte. Empieza con uno corto de 30 minutos y aumenta el tiempo cuando te sientas cómodo.', pasos: ['Empieza con uno de 30 minutos.', 'Al final, revisa las que fallaste estando seguro.', 'Sube el tiempo cuando te sientas cómodo.'], ejemplo: 'Un simulacro por semana basta para acostumbrarte al reloj.' },
     ],
     examen: [
-      { icono: Hand, titulo: 'Frena cuando parezca obvio', texto: 'Si una respuesta te salió en segundos, sospecha un poco. Lee la pregunta otra vez completa antes de marcar: a veces la trampa está en una palabra.' },
-      { icono: ListX, titulo: 'Descarta con razones', texto: 'Antes de marcar, di por qué cada una de las otras opciones es falsa. Si no puedes descartar alguna, todavía no estás tan seguro como crees.' },
-      { icono: Wind, titulo: 'Respira y sigue', texto: 'Si una pregunta te pone nervioso, respira hondo un par de veces, pasa a la siguiente y vuelve después. Una pregunta difícil no debe dañar las que siguen.' },
+      { icono: Hand, titulo: 'Frena cuando parezca obvio', texto: 'Si una respuesta te salió en segundos, sospecha un poco. Lee la pregunta otra vez completa antes de marcar: a veces la trampa está en una palabra.', pasos: ['Si respondiste en segundos, detente.', 'Lee la pregunta completa otra vez.', 'Confirma solo si sigue teniendo sentido.'], ejemplo: 'Las preguntas que parecen regaladas a veces tienen una palabra que cambia todo.' },
+      { icono: ListX, titulo: 'Descarta con razones', texto: 'Antes de marcar, di por qué cada una de las otras opciones es falsa. Si no puedes descartar alguna, todavía no estás tan seguro como crees.', pasos: ['Mira las otras opciones.', 'Di por qué cada una es falsa.', 'Si no puedes descartar alguna, revisa de nuevo.'], ejemplo: '«La B no puede ser porque da negativo y estamos hablando de distancias.»' },
+      { icono: Wind, titulo: 'Respira y sigue', texto: 'Si una pregunta te pone nervioso, respira hondo un par de veces, pasa a la siguiente y vuelve después. Una pregunta difícil no debe dañar las que siguen.', pasos: ['Si te sientes nervioso, respira hondo tres veces.', 'Pasa a la siguiente pregunta.', 'Vuelve a la difícil al final.'], ejemplo: 'Una pregunta difícil al principio no define cómo te va en el resto del examen.' },
     ],
   },
+}
+
+const COLORES_DIBUJO: Record<string, [string, string, string]> = {
+  'Error cognitivo': ['#a493ff', '#3b2fa8', '#ffd84d'],
+  'Error de hábito': ['#5fe0cf', '#0b6b63', '#ffb057'],
+  'Error de ansiedad': ['#ffc56b', '#8a4b06', '#7aa6ff'],
+}
+
+function Ilustracion({ icono: Icono, colores }: { icono: LucideIcon; colores: [string, string, string] }) {
+  const [claro, oscuro, acento] = colores
+  return (
+    <div className="relative h-[180px] overflow-hidden" style={{ background: `linear-gradient(140deg, ${claro}, ${oscuro})` }}>
+      <svg viewBox="0 0 500 180" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden="true">
+        <circle cx="70" cy="40" r="60" fill="white" opacity="0.10" />
+        <circle cx="440" cy="160" r="90" fill="white" opacity="0.08" />
+        <circle cx="400" cy="38" r="10" fill={acento} />
+        <rect x="95" y="118" width="22" height="22" rx="5" fill="white" opacity="0.35" transform="rotate(18 106 129)" />
+        <polygon points="330,140 348,110 366,140" fill={acento} opacity="0.9" />
+        <path d="M150 52 l6 0 m-3 -3 l0 6" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+        <path d="M372 92 l8 0 m-4 -4 l0 8" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+        <path d="M40 150 q30 -26 60 0 t60 0" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.35" />
+        {Array.from({ length: 5 }, (_, i) => <circle key={i} cx={200 + i * 14} cy="150" r="3" fill="white" opacity="0.5" />)}
+      </svg>
+      <div className="absolute inset-0 grid place-items-center">
+        <span className="grid size-24 -rotate-6 place-items-center rounded-[28px] bg-white shadow-[0_14px_30px_-10px_rgb(0_0_0/0.45)]" style={{ color: oscuro }}>
+          <Icono className="size-12" strokeWidth={2.2} aria-hidden="true" />
+        </span>
+      </div>
+    </div>
+  )
 }
 
 const TIPOS = [
@@ -118,7 +149,7 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
   const usarInicial = useRef(inicial !== null)
   const refBloque = useRef<HTMLDivElement>(null)
   const altoAnterior = useRef(0)
-  const [abiertas, setAbiertas] = useState<Record<string, string | null>>({})
+  const [abierta, setAbierta] = useState<{ tipo: string; rec: Recomendacion } | null>(null)
   const [reintento, setReintento] = useState(0)
   const [elegido, setElegido] = useState<string | null>(null)
 
@@ -237,24 +268,23 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
                             {([['practica', 'Cuando practicas'], ['examen', 'En el examen']] as const).map(([clave, nombre]) => (
                               <section key={clave}>
                                 <h4 className={cn('mb-3 text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{nombre}</h4>
-                                <ul className="space-y-1.5">
+                                <ul className="space-y-2.5">
                                   {RECOMENDACIONES[t.tipo][clave].map(r => {
                                     const IconoR = r.icono
-                                    const llave = `${t.tipo}-${r.titulo}`
-                                    const abierta = abiertas[t.tipo] === llave
                                     return (
-                                      <li key={r.titulo} className={cn('rounded-control-lg border-2 transition-colors', abierta ? t.borde : 'border-transparent')}>
+                                      <li key={r.titulo}>
                                         <button
                                           type="button"
-                                          aria-expanded={abierta}
-                                          onClick={() => setAbiertas(a => ({ ...a, [t.tipo]: abierta ? null : llave }))}
-                                          className="flex w-full items-center gap-3.5 rounded-control-lg p-1.5 text-left transition-colors hover:bg-hueso/70"
+                                          onClick={() => setAbierta({ tipo: t.tipo, rec: r })}
+                                          className="group flex w-full items-center gap-3.5 rounded-control-lg border-2 border-borde bg-superficie p-2 pr-3 text-left transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-marino-200 hover:shadow-[0_6px_14px_-8px_rgb(0_0_0/0.25)]"
                                         >
                                           <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', t.fondo, t.texto)}><IconoR className="size-5" aria-hidden="true" /></span>
                                           <span className="flex-1 text-base font-bold text-marino-800">{r.titulo}</span>
-                                          <ChevronDown className={cn('size-4 shrink-0 text-texto-suave transition-transform', abierta && 'rotate-180')} aria-hidden="true" />
+                                          <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold', t.fondo, t.texto)}>
+                                            Ver más
+                                            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                                          </span>
                                         </button>
-                                        {abierta && <p className="animate-entrar px-3 pt-1 pb-3 pl-[62px] text-sm leading-relaxed text-texto-suave">{r.texto}</p>}
                                       </li>
                                     )
                                   })}
@@ -275,5 +305,38 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
       </div>
     </section>
 
+    <Dialog open={abierta !== null} onOpenChange={v => { if (!v) setAbierta(null) }}>
+      <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto p-0 sm:max-w-[500px] sm:p-0 [&>[data-slot=dialog-close]]:text-white">
+        {abierta && (() => {
+          const t = TIPOS.find(x => x.tipo === abierta.tipo) ?? TIPOS[0]
+          const r = abierta.rec
+          return <>
+            <Ilustracion icono={r.icono} colores={COLORES_DIBUJO[t.tipo]} />
+            <div className="space-y-5 px-6 pt-5 pb-6 sm:px-7">
+              <div>
+                <p className={cn('text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{t.etiqueta}</p>
+                <DialogTitle className="mt-1 text-2xl">{r.titulo}</DialogTitle>
+                <DialogDescription className="mt-2 text-base leading-relaxed text-marino-800">{r.texto}</DialogDescription>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-marino-800">Cómo hacerlo</p>
+                <ol className="mt-2.5 space-y-2.5">
+                  {r.pasos.map((paso, n) => (
+                    <li key={paso} className="flex items-start gap-3 text-sm leading-relaxed text-marino-800">
+                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold text-white', t.barra)}>{n + 1}</span>
+                      <span className="pt-0.5">{paso}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className={cn('flex items-start gap-3 rounded-control-lg px-4 py-3.5', t.fondo)}>
+                <Lightbulb className={cn('mt-0.5 size-5 shrink-0', t.texto)} aria-hidden="true" />
+                <p className="text-sm leading-relaxed text-marino-800"><span className="font-bold">Por ejemplo: </span>{r.ejemplo}</p>
+              </div>
+            </div>
+          </>
+        })()}
+      </DialogContent>
+    </Dialog>
   </div>
 }
