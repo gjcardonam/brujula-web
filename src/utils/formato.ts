@@ -63,3 +63,20 @@ export function cuandoSeHabilita(iso: string | null | undefined): string {
   if (d.toDateString() === manana.toDateString()) return `mañana a las ${hora}`
   return `el ${d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })} a las ${hora}`
 }
+
+/** Cuánto falta para una fecha, corto: "en 40 min", "en 13 h", "en 5 días". */
+export function faltaPara(iso: string | null | undefined, ahora = Date.now()): string {
+  if (!iso) return ''
+  const ms = Date.parse(iso) - ahora
+  if (Number.isNaN(ms) || ms <= 0) return 'ya'
+  const min = Math.ceil(ms / 60000)
+  if (min < 60) return `en ${min} min`
+  const horas = Math.ceil(min / 60)
+  if (horas < 24) return `en ${horas} h`
+  const dias = Math.ceil(horas / 24)
+  return dias === 1 ? 'en 1 día' : `en ${dias} días`
+}
+
+export function descansando(t: { disponibleDesde: string | null }, ahora = Date.now()): boolean {
+  return !!t.disponibleDesde && Date.parse(t.disponibleDesde) > ahora
+}

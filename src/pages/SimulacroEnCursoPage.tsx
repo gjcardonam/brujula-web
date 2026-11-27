@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, Clock, Flag, Loader2, WifiOff } from 'lucide-react'
+import { Clock, Flag, Loader2, WifiOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from 'cn'
 import { api, ApiError, mensajeDe, urlDeArchivo } from '@/api/client'
 import type { EjercicioEstudiante, EstadoSimulacro, ResultadoIntento, SiguienteSimulacro } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { IconoComponente, tonoDeComponente } from '@/components/Componente'
-import { BarraDeContinuar, Revision } from '@/components/Revision'
 import { OpcionesDeRespuesta } from '@/components/OpcionesDeRespuesta'
 import { SelectorDeConfianza } from '@/components/SelectorDeConfianza'
 import { Button } from '@/components/ui/button'
@@ -71,7 +70,6 @@ function Marco({ children }: { children: React.ReactNode }) {
 export function SimulacroEnCursoPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const refResultado = useRef<HTMLDivElement>(null)
   const refEnunciado = useRef<HTMLHeadingElement>(null)
 
   const [estado, setEstado] = useState<EstadoSimulacro | null>(null)
@@ -79,7 +77,6 @@ export function SimulacroEnCursoPage() {
   const [numeroPregunta, setNumeroPregunta] = useState(1)
   const [seleccion, setSeleccion] = useState<number | null>(null)
   const [confianza, setConfianza] = useState<number | null>(null)
-  const [resultado, setResultado] = useState<ResultadoIntento | null>(null)
   const [restante, setRestante] = useState<number | null>(null)
   const [cargando, setCargando] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -141,16 +138,14 @@ export function SimulacroEnCursoPage() {
       recuperarConexion()
       aplicarEstado(r.estado)
       if (r.finalizado || !r.ejercicio) {
-        if (r.motivo === 'SIN_EJERCICIOS') {
-          toast('Ya no quedan ejercicios', { description: 'Respondiste todos los disponibles, así que cerramos el simulacro.' })
-        }
+        if (r.motivo === 'SIN_EJERCICIOS') toast('Respondiste todas las preguntas')
         irAlResultado(r.motivo === 'SIN_EJERCICIOS' || r.motivo === 'TIEMPO' ? r.motivo : undefined)
         return
       }
       token.current = uuid()
       setEjercicio(r.ejercicio)
       setNumeroPregunta(r.estado.respondidos + 1)
-      setSeleccion(null); setConfianza(null); setResultado(null)
+      setSeleccion(null); setConfianza(null)
       window.scrollTo({ top: 0 })
       requestAnimationFrame(() => refEnunciado.current?.focus({ preventScroll: true }))
     } catch (e) {
@@ -175,11 +170,10 @@ export function SimulacroEnCursoPage() {
       pendiente.current = null
       setEnEspera(false)
       recuperarConexion()
-      setResultado(r)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
       if (!r.repetido) {
         setEstado(s => s && { ...s, respondidos: s.respondidos + 1, correctas: s.correctas + (r.esCorrecto ? 1 : 0) })
       }
+      void cargarSiguiente()
     } catch (e) {
       if (e instanceof ApiError && e.esRed) {
         setEnEspera(true)
@@ -286,10 +280,20 @@ export function SimulacroEnCursoPage() {
     }
   }, [sinConexion, sincronizar])
 
-  useEffect(() => {
-    if (!resultado) return
-    refResultado.current?.focus({ preventScroll: true })
-  }, [resultado])
+  async function descartar() {
+    setFinalizando(true); setErrorFin(null)
+    try {
+      await api(`/simulacros/${id}`, { method: 'DELETE' })
+      salio.current = true
+      toast('Descartaste el simulacro')
+      navigate('/simulacros', { replace: true })
+    } catch (e) {
+      if (e instanceof ApiError && e.codigo === 'SIMULACRO_FINALIZADO') { irAlResultado('TIEMPO'); return }
+      if (e instanceof ApiError && e.esRed) perderConexion()
+      setErrorFin(mensajeDe(e))
+      setFinalizando(false)
+    }
+  }
 
   async function finalizar() {
     setFinalizando(true); setErrorFin(null)
@@ -315,8 +319,9 @@ export function SimulacroEnCursoPage() {
   }
 
   const tono = tonoDeComponente(ejercicio?.componente.nombre)
-  const respondido = resultado !== null
-  const sinConfirmar = seleccion !== null && !respondido
+  const total = estado?.totalPreguntas ?? null
+  const pocas = total !== null && estado !== null && estado.respondidos < Math.ceil(total / 4)
+  const sinConfirmar = seleccion !== null
   const avisoDeTiempo = restante === null ? '' : restante <= 60 ? 'Queda menos de un minuto.' : restante <= 300 ? 'Quedan menos de cinco minutos.' : ''
 
   return (
@@ -335,8 +340,9 @@ export function SimulacroEnCursoPage() {
             <span className="max-sm:sr-only">Finalizar simulacro</span>
           </Button>
           <p className="ml-auto text-sm text-texto-suave">
-            <strong className="font-titular text-base text-marino-800">{estado?.respondidos ?? 0}</strong>{' '}
-            {estado?.respondidos === 1 ? 'respondida' : 'respondidas'}
+            <strong className="font-titular text-base text-marino-800">{estado?.respondidos ?? 0}</strong>
+            {total ? ` de ${total} ` : ' '}
+            {estado?.respondidos === 1 && !total ? 'respondida' : 'respondidas'}
           </p>
           <Reloj restante={restante} total={estado ? estado.duracionMinutos * 60 : null} />
         </div>
@@ -361,7 +367,7 @@ export function SimulacroEnCursoPage() {
         </div>
       )}
 
-      <main className={cn('flex flex-1 flex-col items-center px-5 pt-6 sm:px-10', respondido ? 'pb-48 sm:pb-36' : 'pb-12')}>
+      <main className="flex flex-1 flex-col items-center px-5 pt-6 pb-12 sm:px-10">
         {!ejercicio ? (
           <div aria-busy="true" aria-live="polite" className="my-auto w-full max-w-[820px]">
             <span className="sr-only">Preparando el ejercicio</span>
@@ -382,7 +388,7 @@ export function SimulacroEnCursoPage() {
           <div key={ejercicio.id} className="my-auto w-full max-w-[820px] animate-entrar">
             <div className="mb-5 flex flex-wrap items-center gap-2.5">
               <span className="text-xs font-bold tracking-[0.08em] text-sobre-fondo-suave uppercase">
-                Pregunta {numeroPregunta}
+                Pregunta {numeroPregunta}{total ? ` de ${total}` : ''}
               </span>
               <span className={cn('inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold', tono.pildora)}>
                 <IconoComponente nombre={ejercicio.componente.nombre} className="size-[15px]" />
@@ -393,27 +399,7 @@ export function SimulacroEnCursoPage() {
               </span>
             </div>
 
-            {resultado ? (
-              <div ref={refResultado} tabIndex={-1} aria-live="polite" className="outline-none">
-                <Revision
-                  datos={{
-                    enunciado: ejercicio.enunciado,
-                    imagenEnunciado: ejercicio.imagenEnunciado,
-                    opciones: ejercicio.opciones,
-                    idOpcionSeleccionada: resultado.idOpcionSeleccionada,
-                    idOpcionCorrecta: resultado.idOpcionCorrecta,
-                    esCorrecto: resultado.esCorrecto,
-                    retroalimentacion: resultado.retroalimentacion,
-                    retroalimentacionDisponible: resultado.retroalimentacionDisponible,
-                  }}
-                  nota={
-                    resultado.repetido
-                      ? `Esta respuesta ya estaba registrada; no se guardó dos veces · confianza ${resultado.nivelConfianza} de 5`
-                      : `Confianza ${resultado.nivelConfianza} de 5`
-                  }
-                />
-              </div>
-            ) : (<>
+            <>
             <section className="tarjeta px-6 py-6 sm:px-8 sm:py-7">
             <h1
               ref={refEnunciado}
@@ -441,75 +427,86 @@ export function SimulacroEnCursoPage() {
               opciones={ejercicio.opciones}
               seleccion={seleccion}
               onSeleccionar={setSeleccion}
-              correccion={resultado}
+              correccion={null}
               disabled={enviando || enEspera || bloqueado}
             />
 
-            <div className="tarjeta mt-6 flex flex-col gap-5 rounded-[20px] px-6 py-5 sm:flex-row sm:items-center sm:gap-[22px]">
-              <div className="shrink-0">
-                <p className="font-titular text-md font-bold tracking-[-0.02em] text-marino-800">
-                  {respondido ? '¿Qué tan seguro estabas?' : '¿Qué tan seguro estás?'}
-                </p>
-                <p className="text-xs text-texto-suave">Nos dice por qué fallaste, no solo que fallaste</p>
-              </div>
-              <div className="flex flex-1 sm:justify-end">
+            {seleccion !== null && (
+              <div className="tarjeta mt-6 rounded-[20px] px-5 py-5 animate-entrar sm:px-6">
+                <p className="mb-3 font-titular text-md font-bold tracking-[-0.02em] text-marino-800">¿Qué tan seguro estás?</p>
                 <SelectorDeConfianza
                   valor={confianza}
                   onCambiar={setConfianza}
-                  disabled={respondido || enviando || enEspera || bloqueado}
-                  etiqueta="Nivel de confianza, de 1 a 5"
+                  disabled={enviando || enEspera || bloqueado}
+                  etiqueta="¿Qué tan seguro estás?"
                 />
               </div>
-            </div>
+            )}
 
             {error && <Aviso className="mt-6">{error}</Aviso>}
 
-            {!respondido && !bloqueado && (
+            {!bloqueado && (
               <div className="mt-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-sobre-fondo-suave">
                   {enEspera
                     ? 'Tu respuesta está lista; la enviamos apenas vuelva la conexión.'
                     : seleccion === null
-                      ? 'Elige una opción para continuar.'
+                      ? 'Elige una opción.'
                       : confianza === null
-                        ? 'Marca qué tan seguro estás de tu respuesta.'
-                        : 'Al confirmar te explicamos la opción que elegiste.'}
+                        ? 'Marca qué tan seguro estás.'
+                        : 'Las explicaciones las ves al terminar.'}
                 </p>
                 <Button
                   type="button"
                   size="lg"
                   variant="acento"
                   onClick={enEspera ? () => void mandar() : confirmar}
-                  disabled={seleccion === null || confianza === null || enviando}
+                  disabled={seleccion === null || confianza === null || enviando || cargando}
                   className="max-sm:w-full"
                 >
                   {enviando && <Loader2 className="animate-spin" aria-hidden="true" />}
-                  {enviando ? 'Registrando' : enEspera ? 'Reintentar envío' : 'Confirmar respuesta'}
+                  {enviando || cargando ? 'Guardando' : enEspera ? 'Reintentar envío' : 'Confirmar respuesta'}
                 </Button>
               </div>
             )}
-            </>)}
+            </>
           </div>
         )}
       </main>
 
-      {resultado && (
-        <BarraDeContinuar correcto={resultado.esCorrecto} detalle="El reloj sigue corriendo mientras lees la explicación.">
-          <Button type="button" size="lg" onClick={() => void cargarSiguiente()} disabled={cargando || bloqueado}>
-            {cargando && <Loader2 className="animate-spin" aria-hidden="true" />}
-            Siguiente ejercicio
-            {!cargando && <ArrowRight aria-hidden="true" strokeWidth={2.5} />}
-          </Button>
-        </BarraDeContinuar>
-      )}
-
       <Dialog open={confirmarFin} onOpenChange={abierto => { if (!finalizando) setConfirmarFin(abierto) }}>
         <DialogContent className="sm:max-w-[460px]">
+          {pocas && total ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Respondiste {estado?.respondidos ?? 0} de {total}</DialogTitle>
+                <DialogDescription>
+                  Con tan pocas respuestas el resultado no dice mucho. Si lo descartas, no queda en tu historial ni en
+                  tus estadísticas.
+                </DialogDescription>
+              </DialogHeader>
+              {errorFin && <Aviso>{errorFin}</Aviso>}
+              <div className="mt-2 flex flex-col gap-2.5">
+                <Button variant="acento" onClick={descartar} disabled={finalizando}>
+                  {finalizando && <Loader2 className="animate-spin" aria-hidden="true" />}
+                  Descartar
+                </Button>
+                <Button variant="contorno" onClick={finalizar} disabled={finalizando}>Guardarlo así</Button>
+                <DialogClose asChild>
+                  <Button variant="fantasma" disabled={finalizando}>Seguir respondiendo</Button>
+                </DialogClose>
+              </div>
+            </>
+          ) : (
+            <>
           <DialogHeader>
             <DialogTitle>¿Terminar el simulacro ahora?</DialogTitle>
             <DialogDescription>
               Guardamos {estado?.respondidos === 1 ? 'la respuesta que confirmaste' : `las ${estado?.respondidos ?? 0} respuestas que confirmaste`}{' '}
               y ya no podrás responder más.
+              {total && estado && total > estado.respondidos
+                ? ` Las ${total - estado.respondidos} que no respondiste cuentan como incorrectas.`
+                : ''}
               {sinConfirmar && ' La opción que marcaste sin confirmar no se guardará.'}
             </DialogDescription>
           </DialogHeader>
@@ -523,6 +520,8 @@ export function SimulacroEnCursoPage() {
               {finalizando ? 'Terminando' : 'Terminar simulacro'}
             </Button>
           </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>

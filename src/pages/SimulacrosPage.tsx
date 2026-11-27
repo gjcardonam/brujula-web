@@ -73,7 +73,7 @@ function SelectorDeDuracion({
   )
 }
 
-function FilaSimulacro({ s }: { s: ResumenSimulacro }) {
+export function FilaSimulacro({ s }: { s: ResumenSimulacro }) {
   return (
     <li>
       <Link
@@ -83,24 +83,20 @@ function FilaSimulacro({ s }: { s: ResumenSimulacro }) {
         <div className="min-w-0 flex-1">
           <p className="font-titular text-md font-bold text-marino-800">{fecha(s.fechaInicio)}</p>
           <p className="text-sm text-texto-suave">
-            {s.duracionMinutos} min configurados · {duracion(s.tiempoUtilizadoSeg)} usados · {s.respondidos}{' '}
-            {s.respondidos === 1 ? 'respondido' : 'respondidos'}
+            {s.duracionMinutos} min · {duracion(s.tiempoUtilizadoSeg)} usados · respondiste {s.respondidos} de {s.totalPreguntas}
           </p>
-          {s.respondidos > 0 && (
-            <p className="mt-0.5 text-sm">
-              <span className="font-bold text-exito-700">{s.correctas} {s.correctas === 1 ? 'correcta' : 'correctas'}</span>
-              <span className="text-texto-suave"> · </span>
-              <span className="font-bold text-error-700">{s.incorrectas} {s.incorrectas === 1 ? 'incorrecta' : 'incorrectas'}</span>
-            </p>
-          )}
+          <p className="mt-0.5 text-sm">
+            <span className="font-bold text-exito-700">{s.correctas} {s.correctas === 1 ? 'correcta' : 'correctas'}</span>
+            <span className="text-texto-suave"> · </span>
+            <span className="font-bold text-error-700">{s.incorrectas} {s.incorrectas === 1 ? 'incorrecta' : 'incorrectas'}</span>
+            {s.sinResponder > 0 && <span className="text-texto-suave"> · {s.sinResponder} sin responder</span>}
+          </p>
         </div>
         <div className="shrink-0 text-right">
           <p className="font-titular text-xl font-bold text-marino-800">
-            {s.respondidos === 0 ? '—' : porcentaje(s.porcentajeAciertos)}
+            {s.totalPreguntas === 0 ? '—' : porcentaje(s.porcentajeAciertos)}
           </p>
-          <p className="max-w-[150px] text-xs text-texto-suave">
-            {s.respondidos === 0 ? 'Sin respuestas: no hay resultados suficientes para calcular el porcentaje' : 'de aciertos'}
-          </p>
+          <p className="text-xs text-texto-suave">de aciertos</p>
         </div>
         <ChevronRight className="size-5 shrink-0 text-texto-tenue" aria-hidden="true" />
         <span className="sr-only">Ver el resultado</span>
@@ -262,7 +258,7 @@ export function SimulacrosPage() {
           <div className="mt-7 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-texto-suave" aria-live="polite">
               {elegida
-                ? <>Elegiste <strong className="text-marino-800">{elegida.minutos} minutos</strong> con ejercicios de todos los componentes.</>
+                ? <>Elegiste <strong className="text-marino-800">{elegida.minutos} minutos</strong>: {Math.floor(elegida.minutos / 2)} preguntas repartidas entre los tres componentes.</>
                 : 'Elige una duración para continuar.'}
             </p>
             <Button
@@ -328,8 +324,9 @@ export function SimulacrosPage() {
           <DialogHeader>
             <DialogTitle>¿Empezamos?</DialogTitle>
             <DialogDescription>
-              Vas a iniciar un simulacro de <strong className="text-marino-800">{elegida?.minutos} minutos</strong>.
-              El tiempo empieza a correr apenas confirmes y ya no podrás cambiar la duración.
+              Vas a iniciar un simulacro de <strong className="text-marino-800">{elegida?.minutos} minutos</strong>{' '}
+              con {elegida ? Math.floor(elegida.minutos / 2) : 0} preguntas. Las que no respondas cuentan como incorrectas.
+              El tiempo empieza a correr apenas confirmes.
             </DialogDescription>
           </DialogHeader>
           {errorInicio && <Aviso>{errorInicio}</Aviso>}

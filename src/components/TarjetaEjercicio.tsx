@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowRight, Check, Clock, Loader2, X } from 'lucide-react'
 import { cn } from 'cn'
 import type { Tarjeta } from '@/api/types'
 import { IconoComponente, tonoDeComponente } from '@/components/Componente'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { descansando, faltaPara } from '@/utils/formato'
 
 function Cabecera({ tarjeta, mostrarComponente }: { tarjeta: Tarjeta; mostrarComponente: boolean }) {
   const tono = tonoDeComponente(tarjeta.componente)
@@ -38,6 +39,21 @@ export function TarjetaEjercicio({
   mostrarComponente?: boolean
 }) {
   const tono = tonoDeComponente(tarjeta.componente)
+  if (descansando(tarjeta)) {
+    return (
+      <div
+        aria-label={`Ejercicio ${tarjeta.numero}, vuelve ${faltaPara(tarjeta.disponibleDesde)}`}
+        className="flex h-full flex-col rounded-tarjeta-lg border-2 border-dashed border-borde-fuerte bg-hueso p-5"
+      >
+        <div className="opacity-60"><Cabecera tarjeta={tarjeta} mostrarComponente={mostrarComponente} /></div>
+        <p className="mt-4 flex-1 text-sm leading-relaxed text-texto-suave opacity-60">{tarjeta.competencia}</p>
+        <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-texto-suave">
+          <Clock className="size-[16px]" aria-hidden="true" />
+          Vuelve {faltaPara(tarjeta.disponibleDesde)}
+        </span>
+      </div>
+    )
+  }
   return (
     <Link
       to={destino}
@@ -56,9 +72,19 @@ export function TarjetaEjercicio({
           <span className="mt-0.5 block text-texto-suave">Nivel {tarjeta.nivel.toLowerCase()}</span>
         )}
       </p>
-      <span className={cn('mt-5 inline-flex items-center gap-2 text-base font-bold', tono.texto)}>
-        Resolver
-        <ArrowRight className="size-[17px] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+      <span className="mt-5 flex items-center justify-between gap-2">
+        <span className={cn('inline-flex items-center gap-2 text-base font-bold', tono.texto)}>
+          {tarjeta.intentos > 0 ? 'Repasar' : 'Resolver'}
+          <ArrowRight className="size-[17px] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        </span>
+        {tarjeta.ultimoCorrecto !== null && tarjeta.ultimoCorrecto !== undefined && (
+          <span
+            className={cn('inline-flex items-center gap-1 text-xs font-bold', tarjeta.ultimoCorrecto ? 'text-exito-700' : 'text-error-700')}
+          >
+            {tarjeta.ultimoCorrecto ? <Check className="size-3.5" aria-hidden="true" /> : <X className="size-3.5" aria-hidden="true" />}
+            {tarjeta.ultimoCorrecto ? 'La acertaste' : 'La fallaste'}
+          </span>
+        )}
       </span>
     </Link>
   )

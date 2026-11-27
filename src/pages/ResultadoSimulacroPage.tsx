@@ -1,21 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { cn } from 'cn'
-import { api, ApiError, mensajeDe, urlDeArchivo } from '@/api/client'
+import { api, ApiError, mensajeDe } from '@/api/client'
 import type { DesempenoArea, IntentoDetalle, Recomendacion, ResultadoSimulacro } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { BarraDeDesempeno, Cifra } from '@/components/Desempeno'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { RosaDeLosVientos } from '@/components/Marca'
+import { CuerpoDeRevision, FilaDeRevision } from '@/components/RevisionDeIntento'
+import { palabraDeConfianza } from '@/components/SelectorDeConfianza'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { MotivoDeCierre } from '@/pages/SimulacroEnCursoPage'
-import { duracion, fecha, fechaHora, porcentaje } from '@/utils/formato'
+import { duracion, fecha, porcentaje } from '@/utils/formato'
 
 const AVISO_POR_MOTIVO: Record<MotivoDeCierre, string> = {
   TIEMPO: 'Se acabó el tiempo. Guardamos todas las respuestas que alcanzaste a confirmar.',
-  SIN_EJERCICIOS: 'Respondiste todos los ejercicios disponibles, así que cerramos el simulacro.',
+  SIN_EJERCICIOS: 'Respondiste todas las preguntas del simulacro.',
 }
 
 function VolverASimulacros() {
@@ -87,9 +89,9 @@ function Recomendaciones({ r }: { r: ResultadoSimulacro }) {
             </p>
             <p className="mt-0.5 text-base text-marino-800">{rec.mensaje}</p>
           </div>
-          {rec.idComponente && (
+          {(rec.idComponente || rec.idCompetencia) && (
             <Button asChild variant="contorno" size="sm" className="max-sm:w-full">
-              <Link to={`/banco?componente=${rec.idComponente}`}>
+              <Link to={rec.idComponente ? `/banco?componente=${rec.idComponente}` : `/banco?vista=todos&competencia=${rec.idCompetencia}`}>
                 Practicar
                 <ArrowRight aria-hidden="true" />
               </Link>
@@ -101,110 +103,66 @@ function Recomendaciones({ r }: { r: ResultadoSimulacro }) {
   )
 }
 
-function DetalleDeRespuesta({ d, indice }: { d: IntentoDetalle; indice: number }) {
-  const Icono = d.esCorrecto ? Check : X
+type Filtro = 'incorrectas' | 'sinResponder' | 'todas'
+
+function TusRespuestas({ detalle }: { detalle: IntentoDetalle[] }) {
+  const numeradas = useMemo(() => detalle.map((d, i) => ({ d, indice: i + 1 })), [detalle])
+  const conteo = {
+    incorrectas: numeradas.filter(({ d }) => d.respondida !== false && !d.esCorrecto).length,
+    sinResponder: numeradas.filter(({ d }) => d.respondida === false).length,
+    todas: numeradas.length,
+  }
+  const [filtro, setFiltro] = useState<Filtro>(conteo.incorrectas > 0 ? 'incorrectas' : 'todas')
+  const [abierta, setAbierta] = useState<number | null>(null)
+  const visibles = numeradas.filter(({ d }) =>
+    filtro === 'todas' ? true
+      : filtro === 'sinResponder' ? d.respondida === false
+        : d.respondida !== false && !d.esCorrecto)
+  const opciones: { clave: Filtro; nombre: string }[] = [
+    { clave: 'incorrectas', nombre: 'Incorrectas' },
+    { clave: 'sinResponder', nombre: 'Sin responder' },
+    { clave: 'todas', nombre: 'Todas' },
+  ]
+
   return (
-    <li>
-      <details className="tarjeta group overflow-hidden">
-        <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
-          <span
-            aria-hidden="true"
+    <section aria-labelledby="titulo-detalle" className="space-y-4">
+      <h2 id="titulo-detalle" className="text-xl font-bold text-white">Tus respuestas</h2>
+      <div role="group" aria-label="Qué respuestas ver" className="flex flex-wrap gap-2">
+        {opciones.filter(o => o.clave === 'todas' || conteo[o.clave] > 0).map(o => (
+          <button
+            key={o.clave}
+            type="button"
+            aria-pressed={filtro === o.clave}
+            onClick={() => { setFiltro(o.clave); setAbierta(null) }}
             className={cn(
-              'grid size-9 shrink-0 place-items-center rounded-full text-white',
-              d.esCorrecto ? 'bg-exito-600' : 'bg-error-600',
+              'inline-flex h-10 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold transition-colors',
+              filtro === o.clave
+                ? 'border-white bg-white text-marino-800'
+                : 'border-white/30 text-white hover:border-white/60',
             )}
           >
-            <Icono className="size-[18px]" strokeWidth={3} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-base font-bold text-marino-800">
-              {indice}. Ejercicio {d.numeroEjercicio}
-              <span className="sr-only">, {d.esCorrecto ? 'correcta' : 'incorrecta'}</span>
-            </span>
-            <span className="block text-sm text-texto-suave">
-              {d.componente} · {d.competencia} · confianza {d.nivelConfianza} de 5
-            </span>
-          </span>
-          <ChevronDown
-            className="size-5 shrink-0 text-texto-tenue transition-transform group-open:rotate-180"
-            aria-hidden="true"
-          />
-        </summary>
-
-        <div className="border-t border-borde px-5 py-5">
-          <p className="text-md leading-relaxed whitespace-pre-line text-marino-800">{d.enunciado}</p>
-          {d.imagenEnunciado && (
-            <img
-              src={urlDeArchivo(d.imagenEnunciado)}
-              alt="Ilustración del enunciado"
-              className="mt-4 max-h-[360px] w-full rounded-tarjeta border border-borde object-contain"
-            />
-          )}
-
-          <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
-            {d.opciones.map(o => (
-              <li
-                key={o.id}
-                className={cn(
-                  'flex items-center gap-3 rounded-control-lg border-2 px-4 py-3',
-                  o.esCorrecta
-                    ? 'border-exito-600 bg-exito-50'
-                    : o.seleccionada
-                      ? 'border-error-600 bg-error-50'
-                      : 'border-borde-fuerte bg-superficie opacity-70',
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'grid size-7 shrink-0 place-items-center rounded-ficha font-titular text-xs font-bold',
-                    o.esCorrecta ? 'bg-exito-600 text-white' : o.seleccionada ? 'bg-error-600 text-white' : 'bg-hueso text-texto-suave',
-                  )}
-                >
-                  {o.letra}
-                </span>
-                <span className="min-w-0 flex-1 text-base font-semibold text-marino-800">
-                  <span className="sr-only">Opción {o.letra}: </span>
-                  {o.descripcion}
-                  {o.imagen && (
-                    <img
-                      src={urlDeArchivo(o.imagen)}
-                      alt={`Opción ${o.letra}`}
-                      className="mt-2 max-h-[160px] w-full rounded-ficha border border-borde object-contain"
-                    />
-                  )}
-                </span>
-                {(o.seleccionada || o.esCorrecta) && (
-                  <span
-                    className={cn(
-                      'shrink-0 text-right text-[11px] leading-[1.25] font-bold tracking-[0.06em] uppercase',
-                      o.esCorrecta ? 'text-exito-700' : 'text-error-700',
-                    )}
-                  >
-                    {o.seleccionada ? 'Tu respuesta' : 'Correcta'}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          <div
-            className={cn(
-              'mt-4 rounded-control-lg border-2 px-4 py-3.5',
-              d.esCorrecto ? 'border-exito-200 bg-exito-50 text-exito-900' : 'border-error-200 bg-error-50 text-error-900',
-            )}
+            {o.nombre}
+            <span className={filtro === o.clave ? 'text-texto-suave' : 'text-white/70'}>{conteo[o.clave]}</span>
+          </button>
+        ))}
+      </div>
+      <ol className="space-y-3">
+        {visibles.map(({ d, indice }) => (
+          <FilaDeRevision
+            key={`${d.idEjercicio}-${indice}`}
+            id={String(indice)}
+            estado={d.respondida === false ? 'sinResponder' : d.esCorrecto ? 'correcta' : 'incorrecta'}
+            titulo={`Pregunta ${indice}`}
+            subtitulo={`${d.componente} · ${d.competencia}${d.respondida === false ? ' · sin responder' : ` · marcaste «${palabraDeConfianza(d.nivelConfianza)}»`}`}
+            tipoError={d.tipoError}
+            abierto={abierta === indice}
+            onAlternar={() => setAbierta(a => (a === indice ? null : indice))}
           >
-            <p className={cn('text-sm font-bold', d.esCorrecto ? 'text-exito-700' : 'text-error-700')}>
-              {d.esCorrecto ? 'Respuesta correcta' : 'No es la respuesta correcta'}
-            </p>
-            <p className="mt-1 text-base leading-relaxed">
-              {d.retroalimentacion || 'Todavía no hay una explicación escrita para la opción que elegiste.'}
-            </p>
-          </div>
-          <p className="mt-3 text-xs text-texto-suave">Respondida el {fechaHora(d.fechaHora)}</p>
-        </div>
-      </details>
-    </li>
+            <CuerpoDeRevision d={d} />
+          </FilaDeRevision>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -293,19 +251,19 @@ export function ResultadoSimulacroPage() {
           />
           <p className="text-xs font-bold tracking-[0.1em] text-ambar-200 uppercase">Resultado del simulacro</p>
           <h1 id="titulo-resultado" className="mt-2.5 text-2xl leading-[1.2] font-bold text-white sm:text-3xl">
-            {sinRespuestas ? 'No confirmaste respuestas' : `${porcentaje(r.porcentajeAciertos)} de aciertos`}
+            {sinRespuestas ? 'No respondiste ninguna pregunta' : `${porcentaje(r.porcentajeAciertos)} de aciertos`}
           </h1>
-          <p className="mt-2 text-md leading-relaxed text-violeta-50">
-            {fecha(r.fechaInicio)} · {r.duracionMinutos} minutos configurados
+          <p className="mt-2 text-md leading-relaxed text-white/85">
+            {r.correctas} de {r.totalPreguntas} correctas · {fecha(r.fechaInicio)} · {r.duracionMinutos} minutos
           </p>
         </section>
 
         <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
           <Cifra valor={`${r.duracionMinutos} min`} etiqueta="Duración configurada" />
           <Cifra valor={duracion(r.tiempoUtilizadoSeg)} etiqueta="Tiempo utilizado" />
-          <Cifra valor={r.respondidos} etiqueta={r.respondidos === 1 ? 'Ejercicio resuelto' : 'Ejercicios resueltos'} />
           <Cifra valor={r.correctas} etiqueta={r.correctas === 1 ? 'Correcta' : 'Correctas'} />
           <Cifra valor={r.incorrectas} etiqueta={r.incorrectas === 1 ? 'Incorrecta' : 'Incorrectas'} />
+          <Cifra valor={r.sinResponder ?? 0} etiqueta="Sin responder" />
         </div>
       </div>
 
@@ -314,24 +272,14 @@ export function ResultadoSimulacroPage() {
         <Recomendaciones r={r} />
       </section>
 
-      {!sinRespuestas && (
+      {r.totalPreguntas > 0 && (
         <div className="grid gap-4 lg:grid-cols-2">
           <Areas titulo="Por componente" areas={r.porComponente} esComponente />
           <Areas titulo="Por competencia" areas={r.porCompetencia} />
         </div>
       )}
 
-      {r.detalle.length > 0 && (
-        <section aria-labelledby="titulo-detalle" className="space-y-4">
-          <div>
-            <h2 id="titulo-detalle" className="text-xl font-bold text-white">Tus respuestas</h2>
-            <p className="text-base text-sobre-fondo-suave">Abre cada una para ver la opción que elegiste y su explicación.</p>
-          </div>
-          <ol className="space-y-3">
-            {r.detalle.map((d, i) => <DetalleDeRespuesta key={d.id} d={d} indice={i + 1} />)}
-          </ol>
-        </section>
-      )}
+      {r.detalle.length > 0 && <TusRespuestas detalle={r.detalle} />}
     </div>
   )
 }

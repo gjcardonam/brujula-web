@@ -16,8 +16,13 @@ export interface Catalogos {
 }
 
 export interface Tarjeta {
-  id: number; numero: number; componente: string; competencia: string; nivel: string
+  id: number; numero: number; idComponente: number; componente: string; idCompetencia: number
+  competencia: string; nivel: string
   estado: 'Activo' | 'Desactivado'
+  intentos: number; ultimoCorrecto: boolean | null; disponibleDesde: string | null
+}
+export interface Sugerencia {
+  ejercicio: Tarjeta; intentosDelComponente: number; porcentajeDelComponente: number | null; primeraVez: boolean
 }
 export interface ComponenteConteo { id: number; nombre: string; cantidad: number }
 export interface Componentes { total: number; componentes: ComponenteConteo[] }
@@ -27,7 +32,7 @@ export interface EjercicioEstudiante {
   id: number; numero: number; enunciado: string; imagenEnunciado: string | null
   componente: Item; competencia: Item; nivel: string; estado: string
   opciones: OpcionEstudiante[]; intentosPrevios: number
-  intentosRestantes: number | null; disponibleDesde: string | null
+  ultimoCorrecto: boolean | null; disponibleDesde: string | null
 }
 export interface SiguienteEjercicio { hayMas: boolean; idEjercicio?: number; mensaje?: string }
 
@@ -73,6 +78,7 @@ export interface IntentoDetalle {
   retroalimentacion: string
   tipoError: string | null
   idSimulacro: number | null
+  respondida?: boolean
 }
 
 export interface ImagenSubida { nombre: string; url: string }
@@ -93,6 +99,7 @@ export interface ErroresDelEstudiante {
 export interface EstadoSimulacro {
   id: number; estado: 'En curso' | 'Finalizado'; duracionMinutos: number; fechaInicio: string; finPrevisto: string
   ahora: string; tiempoRestanteSeg: number; respondidos: number; correctas: number
+  totalPreguntas: number | null
 }
 export interface SiguienteSimulacro {
   finalizado: boolean; motivo: 'TIEMPO' | 'SIN_EJERCICIOS' | 'FINALIZADO' | null
@@ -106,7 +113,8 @@ export interface Recomendacion {
 }
 export interface ResumenSimulacro {
   id: number; fechaInicio: string; fechaFin: string; duracionMinutos: number; tiempoUtilizadoSeg: number | null
-  respondidos: number; correctas: number; incorrectas: number; porcentajeAciertos: number
+  totalPreguntas: number; respondidos: number; sinResponder: number
+  correctas: number; incorrectas: number; porcentajeAciertos: number
 }
 export interface ResultadoSimulacro extends ResumenSimulacro {
   porComponente: DesempenoArea[]; porCompetencia: DesempenoArea[]
@@ -129,4 +137,25 @@ export interface Estadisticas {
     cantidad: number; porcentajePromedioAciertos: number; promedioEjercicios: number
     tiempoPromedioSeg: number; ejerciciosPorHora: number
   }
+  progreso: Progreso
+}
+
+export interface Celda {
+  idComponente: number; componente: string; idCompetencia: number; competencia: string
+  intentos: number; correctas: number; porcentaje: number; nivel: 'EXPLORANDO' | 'POR_REFORZAR' | 'EN_CAMINO' | 'DOMINADA'
+}
+export interface Logro {
+  clave: string; nombre: string; descripcion: string; progreso: number; meta: number; obtenidoEn: string | null
+}
+export interface Progreso {
+  mapa: Celda[]
+  actividad: { rachaActual: number; mejorRacha: number; ejerciciosEstaSemana: number; diasEstaSemana: number }
+  confianza: { seguro: number; seguroCorrectas: number; dudando: number; dudandoCorrectas: number }
+  simulacros: { id: number; fecha: string; totalPreguntas: number; correctas: number; porcentaje: number }[]
+  logros: Logro[]
+  perfil: AreaDelPerfil[]
+}
+export interface AreaDelPerfil {
+  tipo: 'COMPONENTE' | 'COMPETENCIA'; id: number; nombre: string
+  intentosAhora: number; ahora: number | null; intentosAntes: number; antes: number | null
 }

@@ -1,12 +1,11 @@
-import { AL_ACERTAR, MOMENTOS, POR_TIPO, esTipoConTarjeta, rellenar, type TipoDeError } from './mensajes'
+import { AL_ACERTAR, MOMENTOS, POR_TIPO, consejosPara, esTipoConTarjeta, rellenar, type TipoDeError } from './mensajes'
 
 // La sesión de práctica vive en sessionStorage y se reinicia tras 30 minutos sin responder.
-// Lo que debe durar entre sesiones (mensajes vistos, anécdotas, última práctica) va en localStorage por estudiante.
+// Lo que debe durar entre sesiones (mensajes vistos, última práctica) va en localStorage por estudiante.
 
 const CLAVE_SESION = 'brujula.retro.sesion'
 const INACTIVIDAD_MS = 30 * 60 * 1000
 const DIAS_PARA_REGRESO = 3
-const SEMANA_MS = 7 * 24 * 60 * 60 * 1000
 const SIN_REPETIR = 5
 const EJERCICIOS_ANTES_DE_PAUSA = 15
 
@@ -22,7 +21,6 @@ interface Sesion {
 
 interface Memoria {
   vistos: Record<string, number[]>
-  anecdotas: Record<string, number>
   ultimaPractica: number | null
 }
 
@@ -51,10 +49,11 @@ function sesionActual(idUsuario: number, ahora: number): Sesion {
 }
 
 function memoriaDe(idUsuario: number): Memoria {
-  return leer<Memoria>(() => localStorage, claveMemoria(idUsuario)) ?? { vistos: {}, anecdotas: {}, ultimaPractica: null }
+  return leer<Memoria>(() => localStorage, claveMemoria(idUsuario)) ?? { vistos: {}, ultimaPractica: null }
 }
 
 function elegir(memoria: Memoria, grupo: string, textos: string[]): string {
+  if (textos.length === 1) return textos[0]
   const vistos = memoria.vistos[grupo] ?? []
   const evitar = new Set(vistos.slice(-Math.min(SIN_REPETIR, textos.length - 1)))
   const posibles = textos.map((_, i) => i).filter(i => !evitar.has(i))
@@ -71,13 +70,14 @@ export function momentoDeInicio(idUsuario: number, componente: string, ahora = D
   escribir(() => sessionStorage, CLAVE_SESION, sesion)
   const { ultimaPractica } = memoriaDe(idUsuario)
   const regresa = ultimaPractica !== null && ahora - ultimaPractica >= DIAS_PARA_REGRESO * 24 * 60 * 60 * 1000
-  return regresa ? rellenar(MOMENTOS.regreso, { componente, confianza: 0 }) : MOMENTOS.primerEjercicio
+  return regresa ? rellenar(MOMENTOS.regreso, { componente }) : MOMENTOS.primerEjercicio
 }
 
 export interface Respuesta {
   correcto: boolean
   tipoError: string | null
   componente: string
+  competencia: string
   confianza: number
 }
 
@@ -91,14 +91,12 @@ export interface Retroalimentacion {
 export function alResponder(idUsuario: number, r: Respuesta, ahora = Date.now()): Retroalimentacion {
   const sesion = sesionActual(idUsuario, ahora)
   const memoria = memoriaDe(idUsuario)
-  const datos = { componente: r.componente, confianza: r.confianza }
   let mensaje: string | null = null
   let tipo: TipoDeError | null = null
 
   if (r.correcto) {
-    const grupo = sesion.anteriorFueError ? 'despuesDeUnError'
-      : r.confianza <= 2 ? 'confianzaBaja' : r.confianza === 3 ? 'confianzaMedia' : 'confianzaAlta'
-    mensaje = elegir(memoria, `acierto.${grupo}`, AL_ACERTAR[grupo])
+    mensaje = sesion.anteriorFueError ? AL_ACERTAR.despuesDeUnError
+      : r.confianza <= 2 ? AL_ACERTAR.dudando : AL_ACERTAR.seguro
     sesion.racha = null
   } else if (esTipoConTarjeta(r.tipoError)) {
     tipo = r.tipoError
@@ -107,14 +105,12 @@ export function alResponder(idUsuario: number, r: Respuesta, ahora = Date.now())
     const sigue = sesion.racha?.tipo === tipo && sesion.racha.componente === r.componente
     const n = sigue && sesion.racha ? sesion.racha.n + 1 : 1
     sesion.racha = { tipo, componente: r.componente, n }
-    const ultimaAnecdota = memoria.anecdotas[tipo] ?? 0
     if (n === 2 || n === 3) {
-      mensaje = elegir(memoria, `${tipo}.seguidos`, textos.seguidos)
-    } else if (ahora - ultimaAnecdota >= SEMANA_MS && Math.random() < 1 / 3) {
-      mensaje = elegir(memoria, `${tipo}.anecdotas`, textos.anecdotas)
-      memoria.anecdotas[tipo] = ahora
+      mensaje = textos.seguidos
     } else {
-      mensaje = elegir(memoria, `${tipo}.normales`, textos.normales)
+      const quePaso = elegir(memoria, `${tipo}.quePaso`, textos.quePaso)
+      const queHacer = elegir(memoria, `${tipo}.${r.competencia}`, consejosPara(tipo, r.competencia))
+      mensaje = `${quePaso} ${queHacer}`
     }
   } else {
     sesion.racha = null
@@ -132,5 +128,5 @@ export function alResponder(idUsuario: number, r: Respuesta, ahora = Date.now())
   memoria.ultimaPractica = ahora
   escribir(() => sessionStorage, CLAVE_SESION, sesion)
   escribir(() => localStorage, claveMemoria(idUsuario), memoria)
-  return { mensaje: mensaje && rellenar(mensaje, datos), tipo, pausa }
+  return { mensaje: mensaje && rellenar(mensaje, { componente: r.componente }), tipo, pausa }
 }

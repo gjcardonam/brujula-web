@@ -72,7 +72,7 @@ export function LoginPage() {
 
   return (
     <LayoutAcceso
-      texto={<>Prepárate para la prueba Saber 11 en matemáticas con una práctica que te dice <strong className="font-bold text-white">por qué</strong> te equivocaste, no solo si acertaste.</>}
+      texto={<>Prepárate para la prueba Saber 11 en matemáticas. Cuando te equivocas, te mostramos <strong className="font-bold text-white">por qué</strong>.</>}
       nota="Gratis, alineada a los componentes y competencias del ICFES."
     >
       <form onSubmit={enviar} noValidate className="panel space-y-6 p-6 sm:p-8">

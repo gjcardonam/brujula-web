@@ -1,116 +1,106 @@
-// Textos de la retroalimentación por tipo de error (propuesta del equipo, sprint 3).
-// {componente} y {confianza} se reemplazan con los datos del ejercicio y del intento.
+// Mensajes de la retroalimentación. Cada mensaje de error tiene dos partes:
+// qué pasó (según el tipo de error) y qué hacer (según el tipo y la competencia de la pregunta).
+// {componente} se reemplaza con el componente del ejercicio.
 
 export type TipoDeError = 'Error cognitivo' | 'Error de hábito' | 'Error de ansiedad'
 
+export type Competencia = 'Interpretación y representación' | 'Formulación y ejecución' | 'Argumentación'
+
 interface Textos {
-  normales: string[]
-  seguidos: string[]
-  anecdotas: string[]
+  quePaso: string[]
+  queHacer: Record<Competencia, string[]>
+  seguidos: string
 }
 
 export const POR_TIPO: Record<TipoDeError, Textos> = {
   'Error cognitivo': {
-    normales: [
-      'A mí también me pasó en once. Elegiste esa opción porque tenía lógica, solo que la idea de base no era la correcta. Busca en la explicación el paso donde se cruzó el camino.',
-      'Aquí no faltó esfuerzo, faltó una pieza. La explicación de arriba es esa pieza. Léela con calma y luego probamos con otro parecido.',
-      'Esta confusión es de las más comunes en {componente}. Cuando la entiendes una vez, te sirve para varias preguntas del Saber.',
-      'Equivocarse y entender por qué es de las mejores formas de aprender. Ya diste el primer paso; el segundo es leer la explicación.',
-      'Un minuto leyendo esto vale más que tres ejercicios a la carrera. Mira por qué tu opción no funciona antes de seguir.',
-      'Quédate con la regla que sí funciona y ponla a prueba en el siguiente. Así se aprende, pieza por pieza.',
-      'Lo que eligió tu cabeza tenía sentido, pero aquí no aplica. Fíjate en qué cambia entre tu opción y la correcta.',
-      'No te preocupes por la respuesta, preocúpate por la idea. Si la idea queda clara, las respuestas llegan solas.',
-      'Este tema se aprende justo así: probando, equivocándose y corrigiendo. Lee la explicación y vamos con otro de {componente}.',
-      'Esta pregunta te mostró algo que vale oro: qué te falta repasar. Aprovéchalo leyendo la explicación con calma.',
+    quePaso: [
+      'Todavía no tienes suficientes aciertos en este tema. Lo más probable es que falte entender una idea.',
+      'Este error viene de una idea que aún no tienes clara.',
     ],
-    seguidos: [
-      'Llevas varios en {componente} que no salen. No es mala señal: aquí está lo que más te conviene repasar. ¿Le damos otra vuelta?',
-      '{componente} se está poniendo difícil, y eso es normal. Lee despacio esta explicación; puede ser la que destrabe las demás.',
-    ],
-    anecdotas: [
-      'En once creía que si el lado de un cuadrado se duplicaba, el área también. Lo descubrí revisando un simulacro y nunca se me volvió a olvidar.',
-      'Yo pensaba que el promedio siempre era el mejor resumen de unos datos, hasta que un dato muy grande me dañó todo un ejercicio.',
-    ],
+    queHacer: {
+      'Interpretación y representación': [
+        'Lee en la explicación qué dato de la tabla o gráfica había que usar y por qué.',
+        'Antes de leer valores, mira qué representa cada eje, columna o color.',
+      ],
+      'Formulación y ejecución': [
+        'Mira en la explicación cuál era el procedimiento y en qué paso se separa del tuyo.',
+        'Anota la fórmula o regla que se usaba aquí y resuelve otro sin mirar.',
+      ],
+      'Argumentación': [
+        'Lee por qué la opción correcta es cierta y en qué falla cada una de las otras.',
+      ],
+    },
+    seguidos: 'Van varios seguidos en {componente} que no salen. Repasa el tema antes de seguir.',
   },
   'Error de hábito': {
-    normales: [
-      'Esto tú lo sabes hacer. Seguro se te fue un detalle, como un signo, una unidad o un "no" escondido.',
-      'Me pasaba igual: sabía hacerlo, lo hacía rapidísimo y ahí perdía puntos. Vuelve a leer qué te piden.',
-      'No es el tema, es la prisa. Antes de marcar, pregúntate: ¿respondí lo que me preguntaron?',
-      'En el Saber, un descuido vale lo mismo que no saber. Diez segundos de revisión pueden salvarte varios puntos.',
-      'Te reto: en el siguiente, revisa signos y unidades antes de confirmar. Si sale, ya tienes el truco.',
-      'Esto fue un tropezón, no un retroceso. Una mirada más con calma y lo tienes.',
-      'Lo difícil ya lo tienes, que es saber cómo se hace. Lo que falta es lo fácil: leer con calma hasta el final.',
-      'Revisa la pregunta otra vez. Apuesto a que encuentras el detalle en menos de un minuto.',
-      'Las palabras pequeñas cambian todo: "no", "excepto", "a lo sumo", "por lo menos". Vale la pena buscarlas antes de responder.',
-      'Saber hacerlo es la mitad. La otra mitad es hacerlo con cuidado, y eso se entrena igual que las matemáticas.',
+    quePaso: [
+      'Venías acertando preguntas como esta. Seguro se te pasó un detalle.',
+      'Este tema lo vienes respondiendo bien. Fue un descuido.',
     ],
-    seguidos: [
-      'Van varios descuidos seguidos. Si llevas rato practicando, puede ser cansancio, y una pausa corta también es estudiar.',
-      'Tu cabeza va más rápido que tus ojos. En los próximos tres ejercicios, lee la pregunta dos veces antes de empezar.',
-    ],
-    anecdotas: [
-      'En mi Saber leí "mayor" donde decía "menor". Desde ese día repaso mentalmente qué me están preguntando.',
-      'Una vez hice todo bien y al final olvidé pasar de centímetros a metros. Desde ahí reviso las unidades de último.',
-    ],
+    queHacer: {
+      'Interpretación y representación': [
+        'Vuelve a la gráfica o tabla y revisa la escala, las unidades y de dónde sacaste el dato.',
+        'Fíjate si te piden un total, una diferencia o un porcentaje.',
+      ],
+      'Formulación y ejecución': [
+        'Revisa signos, unidades y la última operación.',
+        'Antes de marcar, mira si el resultado tiene sentido con los datos.',
+      ],
+      'Argumentación': [
+        'Lee la pregunta otra vez buscando palabras como «no», «siempre», «solo» o «excepto».',
+      ],
+    },
+    seguidos: 'Van varios descuidos seguidos. Puede ser cansancio: descansa cinco minutos.',
   },
   'Error de ansiedad': {
-    normales: [
-      'Esta salió distinta a lo que esperabas. Te cuento algo: estos errores son de los que mejor se corrigen, porque la sorpresa hace que se queden.',
-      'Tener confianza está bien. Solo date un momento antes de confirmar, sobre todo cuando la respuesta te salió muy rápido.',
-      'Yo también respondía todo de una, sin dudar. Aprendí a hacer una última revisión y me fue mejor. Pruébalo en el siguiente.',
-      'Esta te sorprendió, y eso es bueno: lo que nos sorprende es lo que más recordamos. Mira en qué paso se separó tu camino del correcto.',
-      'Si alguna vez dudas, márcalo así. Tu confianza real nos ayuda a mostrarte qué repasar.',
-      'Tranqui, una respuesta no define cómo te va a ir. Revisa la explicación y sigamos.',
-      'Cuando algo se siente muy fácil, vale la pena mirarlo dos veces. A veces la pregunta tiene una trampa pequeña.',
-      'Ir con confianza es bueno; ir con confianza y revisando es mejor. Ese hábito hace la diferencia en el Saber.',
-      'Lee la explicación sin afán. Con una sola idea clara para el próximo ejercicio es suficiente.',
-      'Tu seguridad es una fortaleza. Solo falta acompañarla de una última mirada antes de confirmar.',
+    quePaso: [
+      'Marcaste que estabas seguro y la respuesta era otra. Hay una idea que das por cierta y no lo es.',
+      'Estabas seguro de esta. Encuentra exactamente dónde está el error: es de los que más se recuerdan.',
     ],
-    seguidos: [
-      'Llevas varias en {componente} que parecían claras y no salieron. Puede haber una idea que se siente bien pero no es; lee despacio la próxima explicación.',
-      'Hagamos algo distinto en el próximo: antes de confirmar, explícate en una frase por qué esa es la respuesta.',
-    ],
-    anecdotas: [
-      'En un simulacro respondí las primeras diez en cinco minutos, sin dudar. Fallé cuatro. Desde ahí reviso siempre la última operación.',
-      'Me pasaba que entre más fácil se veía una pregunta, más rápido respondía. Aprendí a contar hasta cinco antes de marcar.',
-    ],
+    queHacer: {
+      'Interpretación y representación': [
+        'Compara el dato que leíste con el que usa la explicación.',
+      ],
+      'Formulación y ejecución': [
+        'Compara tu procedimiento paso por paso con el de la explicación hasta ver dónde cambia.',
+      ],
+      'Argumentación': [
+        'Antes de confirmar, di por qué las otras opciones son falsas. Si no puedes, todavía no estás seguro.',
+      ],
+    },
+    seguidos: 'Van varias en {componente} que dabas por seguras y no salieron. Baja la velocidad y revisa antes de confirmar.',
   },
 }
 
 export const AL_ACERTAR = {
-  confianzaBaja: [
-    '¡Acertaste aunque dudabas! Sabes más de {componente} de lo que crees.',
-    'Dudaste y aun así llegaste. La próxima vez confía un poco más en tu procedimiento.',
-    'Esa duda te la puedes ir quitando: en {componente} vas mejor de lo que piensas.',
-  ],
-  confianzaMedia: [
-    'Bien resuelto. Cada acierto así te da más seguridad para el siguiente.',
-    'Correcto. Vas armando el camino.',
-  ],
-  confianzaAlta: [
-    'Lo tenías claro. ¡Sigue!',
-    'Bien. Vamos por el siguiente.',
-    'Así se hace: claro y con confianza.',
-    'Este tema ya es tuyo. Vamos por otro.',
-  ],
-  despuesDeUnError: [
-    'Ese costó, pero salió.',
-    '¿Ves? Corregiste el camino.',
-    'Eso es aprender de verdad: te equivocaste, revisaste y lo lograste.',
-  ],
+  dudando: 'Acertaste, pero no estabas seguro. Lee la explicación para que la próxima vez lo sepas.',
+  seguro: 'Correcto.',
+  despuesDeUnError: 'Esta sí salió.',
 }
 
 export const MOMENTOS = {
-  primerEjercicio: 'Arrancamos. Si algo no sale, aquí estamos para mostrarte por dónde va el camino.',
-  pausa: 'Llevas un buen rato practicando. Una pausa de cinco minutos ayuda a que lo aprendido se quede.',
-  regreso: 'Qué bueno verte de nuevo. Arranquemos con uno de {componente} para calentar.',
+  primerEjercicio: 'Marca con sinceridad qué tan seguro estás. Con eso se sabe si un error fue por una idea que falta, por un descuido o por confiarte.',
+  pausa: 'Llevas un buen rato practicando. Descansa cinco minutos y sigue.',
+  regreso: 'Qué bueno verte otra vez. Empieza con uno de {componente}.',
 }
 
 export function esTipoConTarjeta(tipo: string | null): tipo is TipoDeError {
   return tipo !== null && tipo in POR_TIPO
 }
 
-export function rellenar(texto: string, datos: { componente: string; confianza: number }) {
-  return texto.split('{componente}').join(datos.componente).split('{confianza}').join(String(datos.confianza))
+export function consejosPara(tipo: TipoDeError, competencia: string): string[] {
+  const porCompetencia = POR_TIPO[tipo].queHacer
+  return porCompetencia[competencia as Competencia] ?? Object.values(porCompetencia).flat()
+}
+
+export function rellenar(texto: string, datos: { componente: string }) {
+  return texto.split('{componente}').join(datos.componente)
+}
+
+/** Mensaje fijo para revisar un error después (resultado del simulacro): siempre el mismo para el mismo intento. */
+export function mensajeFijo(tipo: TipoDeError, competencia: string, componente: string, semilla: number): string {
+  const quePaso = POR_TIPO[tipo].quePaso
+  const consejos = consejosPara(tipo, competencia)
+  return rellenar(`${quePaso[semilla % quePaso.length]} ${consejos[semilla % consejos.length]}`, { componente })
 }

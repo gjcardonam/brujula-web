@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Clock, History, Loader2, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Clock, Loader2, RotateCcw } from 'lucide-react'
 import { cn } from 'cn'
 import { api, ApiError, mensajeDe, urlDeArchivo } from '@/api/client'
 import type { EjercicioEstudiante, OpcionEstudiante, ResultadoIntento, SiguienteEjercicio } from '@/api/types'
@@ -8,7 +8,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { Aviso } from '@/components/Aviso'
 import { IconoComponente, tonoDeComponente } from '@/components/Componente'
 import { cajaDeOpcion, ContenidoDeOpcion, estiloOpcion, type EstadoOpcion } from '@/components/Opciones'
-import { SelectorDeConfianza } from '@/components/SelectorDeConfianza'
+import { palabraDeConfianza, SelectorDeConfianza } from '@/components/SelectorDeConfianza'
 import { BarraDeContinuar, Revision } from '@/components/Revision'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -21,6 +21,17 @@ function estadoOpcion(o: OpcionEstudiante, seleccion: number | null, resultado: 
   if (o.id === resultado.idOpcionCorrecta) return 'correcta'
   if (o.id === resultado.idOpcionSeleccionada) return 'incorrecta'
   return 'descartada'
+}
+
+const HORAS_TRAS_FALLO = 24
+const HORAS_TRAS_ACIERTO = 168
+
+function filtroDe(componente: number | null, competencia: number | null): string {
+  const q = new URLSearchParams()
+  if (componente) q.set('componente', String(componente))
+  if (competencia) q.set('competencia', String(competencia))
+  const texto = q.toString()
+  return texto ? `?${texto}` : ''
 }
 
 function Esqueleto() {
@@ -48,6 +59,7 @@ export function EjercicioPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
   const componente = params.get('componente') ? Number(params.get('componente')) : null
+  const competencia = params.get('competencia') ? Number(params.get('competencia')) : null
   const navigate = useNavigate()
   const idUsuario = useAuth().usuario?.id ?? null
   const refOpciones = useRef<(HTMLButtonElement | null)[]>([])
@@ -75,12 +87,12 @@ export function EjercicioPage() {
     setEjercicio(null); setError(null); setNoDisponible(false)
     setSeleccion(null); setConfianza(null); setResultado(null); setSinMas(null); setRetro(null); setInicio(null)
     setBloqueo(null)
+    setMostrarEnunciado(0)
     setToken(uuid())
     api<EjercicioEstudiante>(`/ejercicios/${id}`)
       .then(e => {
         setEjercicio(e)
-        if (e.intentosRestantes === 0) setBloqueo({ disponibleDesde: null })
-        else if (e.disponibleDesde && new Date(e.disponibleDesde) > new Date()) setBloqueo({ disponibleDesde: e.disponibleDesde })
+        if (e.disponibleDesde && new Date(e.disponibleDesde) > new Date()) setBloqueo({ disponibleDesde: e.disponibleDesde })
         cronometro.current = { acumulado: 0, desde: document.hidden ? 0 : performance.now() }
         const momento = idUsuario === null ? null : momentoDeInicio(idUsuario, e.componente.nombre)
         if (momento) setInicio(momento)
@@ -118,7 +130,8 @@ export function EjercicioPage() {
     refResultado.current?.focus({ preventScroll: true })
   }, [resultado])
 
-  const volver = `/banco${componente ? `?componente=${componente}` : ''}`
+  const filtroActual = filtroDe(componente, competencia)
+  const volver = `/banco${filtroActual}`
 
   async function confirmar() {
     if (!ejercicio || seleccion === null || confianza === null) return
@@ -135,13 +148,13 @@ export function EjercicioPage() {
       setInicio(null)
       if (idUsuario !== null && !r.repetido) {
         setRetro(alResponder(idUsuario, {
-          correcto: r.esCorrecto, tipoError: r.tipoError, componente: ejercicio.componente.nombre, confianza: r.nivelConfianza,
+          correcto: r.esCorrecto, tipoError: r.tipoError, componente: ejercicio.componente.nombre,
+          competencia: ejercicio.competencia.nombre, confianza: r.nivelConfianza,
         }))
       }
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
       if (e instanceof ApiError && e.estado === 410) setNoDisponible(true)
-      else if (e instanceof ApiError && e.codigo === 'SIN_INTENTOS') setBloqueo({ disponibleDesde: null })
       else if (e instanceof ApiError && e.codigo === 'REINTENTO_EN_ESPERA') {
         setBloqueo({ disponibleDesde: String(e.extra.disponibleDesde ?? '') || null })
       } else setError(mensajeDe(e))
@@ -150,13 +163,13 @@ export function EjercicioPage() {
     }
   }
 
-  async function siguiente(filtro = componente) {
+  async function siguiente(filtro = filtroActual) {
     if (!ejercicio) return
     setBuscandoSiguiente(true); setError(null)
     try {
-      const r = await api<SiguienteEjercicio>(`/ejercicios/${ejercicio.id}/siguiente${filtro ? `?componente=${filtro}` : ''}`)
-      if (r.hayMas && r.idEjercicio) navigate(`/ejercicios/${r.idEjercicio}${filtro ? `?componente=${filtro}` : ''}`)
-      else setSinMas(r.mensaje ?? 'Ya resolviste todos los ejercicios disponibles con este filtro.')
+      const r = await api<SiguienteEjercicio>(`/ejercicios/${ejercicio.id}/siguiente${filtro}`)
+      if (r.hayMas && r.idEjercicio) navigate(`/ejercicios/${r.idEjercicio}${filtro}`)
+      else setSinMas(r.mensaje ?? 'Por ahora respondiste todos los ejercicios de este grupo.')
     } catch (e) {
       setError(mensajeDe(e))
     } finally {
@@ -213,16 +226,17 @@ export function EjercicioPage() {
   const respondido = resultado !== null
   const tono = tonoDeComponente(ejercicio?.componente.nombre)
   const indiceFoco = ejercicio && seleccion ? ejercicio.opciones.findIndex(o => o.id === seleccion) : 0
-  const restantesAntes = ejercicio?.intentosRestantes ?? null
-  const restantesDespues = restantesAntes === null ? null : Math.max(0, restantesAntes - 1)
+  const vuelve = resultado
+    ? new Date(Date.parse(resultado.respondidoEn) + (resultado.esCorrecto ? HORAS_TRAS_ACIERTO : HORAS_TRAS_FALLO) * 3600 * 1000).toISOString()
+    : null
 
   const accionDelMensaje = !resultado || resultado.esCorrecto || !retro?.tipo ? undefined
     : retro.tipo === 'Error cognitivo' ? (
       <Button type="button" variant="contorno" size="sm" disabled={buscandoSiguiente || !!sinMas}
-        onClick={() => siguiente(ejercicio?.componente.id ?? null)}>
+        onClick={() => siguiente(filtroDe(ejercicio?.componente.id ?? null, null))}>
         Probar otro de {ejercicio?.componente.nombre}
       </Button>
-    ) : retro.tipo === 'Error de hábito' ? (
+    ) : retro.tipo === 'Error de hábito' || retro.tipo === 'Error de ansiedad' ? (
       <Button type="button" variant="contorno" size="sm" onClick={verEnunciado}>
         Ver el enunciado otra vez
       </Button>
@@ -230,8 +244,8 @@ export function EjercicioPage() {
 
   const botonSiguiente = sinMas ? (
     <>
-      {componente !== null && (
-        <Button type="button" variant="contorno" size="lg" onClick={() => siguiente(null)} disabled={buscandoSiguiente}>
+      {filtroActual !== '' && (
+        <Button type="button" variant="contorno" size="lg" onClick={() => siguiente('')} disabled={buscandoSiguiente}>
           Quitar el filtro
         </Button>
       )}
@@ -275,15 +289,11 @@ export function EjercicioPage() {
           <div className="my-auto w-full max-w-[560px] animate-aparecer">
             <div className="panel p-7 text-center sm:p-9">
               <span aria-hidden="true" className="mx-auto grid size-16 place-items-center rounded-full bg-ambar-50 text-ambar-600">
-                {bloqueo.disponibleDesde ? <Clock className="size-8" strokeWidth={2.2} /> : <History className="size-8" strokeWidth={2.2} />}
+                <Clock className="size-8" strokeWidth={2.2} />
               </span>
-              <h1 className="mt-5 text-2xl font-bold text-marino-800">
-                {bloqueo.disponibleDesde ? 'Este ejercicio está descansando' : 'Ya usaste tus dos intentos'}
-              </h1>
+              <h1 className="mt-5 text-2xl font-bold text-marino-800">Este ejercicio está descansando</h1>
               <p className="mt-2.5 text-md leading-relaxed text-texto-suave">
-                {bloqueo.disponibleDesde
-                  ? `Volver a responderlo enseguida, con la respuesta fresca, no te dice si lo aprendiste. Podrás intentarlo de nuevo ${cuandoSeHabilita(bloqueo.disponibleDesde)}`
-                  : 'Cada ejercicio se puede practicar dos veces. Revisa tus intentos en el historial y sigue con otros ejercicios.'}
+                Lo respondiste hace poco. Vuelve a abrirse {cuandoSeHabilita(bloqueo.disponibleDesde)}
               </p>
               <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                 <Button asChild variant="contorno"><Link to="/historial">Ver mi historial</Link></Button>
@@ -309,7 +319,8 @@ export function EjercicioPage() {
               tipo={resultado.esCorrecto ? null : retro?.tipo}
               accionDelMensaje={accionDelMensaje}
               abrirEnunciado={mostrarEnunciado}
-              nota={`Intento ${resultado.numeroIntento} · ${fechaHora(resultado.respondidoEn)} · confianza ${resultado.nivelConfianza} de 5`}
+              nota={`Intento ${resultado.numeroIntento} · ${fechaHora(resultado.respondidoEn)} · marcaste «${palabraDeConfianza(resultado.nivelConfianza)}»`}
+              plegarExplicacion={resultado.esCorrecto && resultado.nivelConfianza >= 4}
             />
             {retro?.pausa && <Aviso tono="informacion" className="mt-5">{retro.pausa}</Aviso>}
           </div>
@@ -317,14 +328,10 @@ export function EjercicioPage() {
           <div className="my-auto w-full max-w-[820px] animate-entrar">
             {inicio && <Aviso tono="informacion" className="mb-5">{inicio}</Aviso>}
 
-            {restantesAntes !== null && (
-              <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-superficie px-3.5 py-1.5 text-xs font-bold text-texto-suave shadow-[0_0_0_1px_var(--color-borde)]">
-                <RotateCcw className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
-                {ejercicio.intentosPrevios === 0 || restantesAntes > 1
-                  ? `${restantesAntes} intentos en este ejercicio: el segundo se habilita un día después del primero`
-                  : 'Último intento para este ejercicio'}
-              </p>
-            )}
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-superficie px-3.5 py-1.5 text-xs font-bold text-texto-suave shadow-[0_0_0_1px_var(--color-borde)]">
+              <RotateCcw className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+              Si lo fallas, vuelve en un día. Si lo aciertas, en una semana.
+            </p>
 
             <section className="tarjeta px-6 py-6 sm:px-8 sm:py-7">
             <h1
@@ -370,30 +377,29 @@ export function EjercicioPage() {
               })}
             </div>
 
-            <div className="tarjeta mt-6 flex flex-col gap-5 rounded-[20px] px-6 py-5 sm:flex-row sm:items-center sm:gap-[22px]">
-              <div className="shrink-0">
-                <p className="font-titular text-md font-bold tracking-[-0.02em] text-marino-800">¿Qué tan seguro estás?</p>
-                <p className="text-xs text-texto-suave">Nos dice por qué fallaste, no solo que fallaste</p>
-              </div>
-              <div className="flex flex-1 sm:justify-end">
+            {seleccion !== null && (
+              <div className="tarjeta mt-6 rounded-[20px] px-5 py-5 animate-entrar sm:px-6">
+                <p id="pregunta-confianza" className="mb-3 font-titular text-md font-bold tracking-[-0.02em] text-marino-800">
+                  ¿Qué tan seguro estás?
+                </p>
                 <SelectorDeConfianza
                   valor={confianza}
                   onCambiar={setConfianza}
                   disabled={enviando}
-                  etiqueta="Nivel de confianza, de 1 a 5"
+                  etiqueta="¿Qué tan seguro estás?"
                 />
               </div>
-            </div>
+            )}
 
             {error && <Aviso className="mt-6">{error}</Aviso>}
 
             <div className="mt-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-sobre-fondo-suave">
                 {seleccion === null
-                  ? 'Elige una opción para continuar.'
+                  ? 'Elige una opción.'
                   : confianza === null
-                    ? 'Marca qué tan seguro estás de tu respuesta.'
-                    : 'Al confirmar te explicamos la opción que elegiste.'}
+                    ? 'Marca qué tan seguro estás.'
+                    : ''}
               </p>
               <Button
                 type="button"
@@ -414,13 +420,7 @@ export function EjercicioPage() {
       {resultado && (
         <BarraDeContinuar
           correcto={resultado.esCorrecto}
-          detalle={
-            sinMas ?? (
-              restantesDespues === null ? null
-                : restantesDespues === 0 ? 'Usaste los dos intentos de este ejercicio.'
-                  : `Te queda 1 intento en este ejercicio, disponible ${cuandoSeHabilita(new Date(Date.parse(resultado.respondidoEn) + 24 * 3600 * 1000).toISOString())}`
-            )
-          }
+          detalle={sinMas ?? `Este ejercicio vuelve ${cuandoSeHabilita(vuelve)}`}
         >
           {botonSiguiente}
         </BarraDeContinuar>
