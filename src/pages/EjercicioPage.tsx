@@ -147,7 +147,8 @@ export function EjercicioPage() {
       setInicio(null)
       if (idUsuario !== null && !r.repetido) {
         setRetro(alResponder(idUsuario, {
-          correcto: r.esCorrecto, tipoError: r.tipoError, componente: ejercicio.componente.nombre, confianza: r.nivelConfianza,
+          correcto: r.esCorrecto, tipoError: r.tipoError, componente: ejercicio.componente.nombre,
+          competencia: ejercicio.competencia.nombre, confianza: r.nivelConfianza,
         }))
       }
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -234,7 +235,7 @@ export function EjercicioPage() {
         onClick={() => siguiente(filtroDe(ejercicio?.componente.id ?? null, null))}>
         Probar otro de {ejercicio?.componente.nombre}
       </Button>
-    ) : retro.tipo === 'Error de hábito' ? (
+    ) : retro.tipo === 'Error de hábito' || retro.tipo === 'Error de ansiedad' ? (
       <Button type="button" variant="contorno" size="sm" onClick={verEnunciado}>
         Ver el enunciado otra vez
       </Button>

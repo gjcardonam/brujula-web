@@ -10,7 +10,7 @@ import { EstadoVacio } from '@/components/EstadoVacio'
 import { RosaDeLosVientos } from '@/components/Marca'
 import { VOZ } from '@/components/Revision'
 import { palabraDeConfianza } from '@/components/SelectorDeConfianza'
-import { esTipoConTarjeta, POR_TIPO, rellenar } from '@/retro/mensajes'
+import { esTipoConTarjeta, mensajeFijo } from '@/retro/mensajes'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { MotivoDeCierre } from '@/pages/SimulacroEnCursoPage'
@@ -108,8 +108,7 @@ type Filtro = 'incorrectas' | 'sinResponder' | 'todas'
 
 function mensajeDelTipo(d: IntentoDetalle): string | null {
   if (!esTipoConTarjeta(d.tipoError)) return null
-  const textos = POR_TIPO[d.tipoError].normales
-  return rellenar(textos[(d.id ?? d.idEjercicio) % textos.length], { componente: d.componente, confianza: d.nivelConfianza })
+  return mensajeFijo(d.tipoError, d.competencia, d.componente, d.id ?? d.idEjercicio)
 }
 
 function DetalleDeRespuesta({

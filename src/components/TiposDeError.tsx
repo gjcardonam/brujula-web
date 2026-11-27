@@ -32,10 +32,10 @@ const TIPOS = [
   {
     tipo: 'Error de ansiedad', nombre: 'Con confianza, pero no salió', etiqueta: 'Ansiedad', icono: Hourglass,
     color: 'var(--color-ocre-600)', fondo: 'bg-ocre-50', borde: 'border-ocre-200', texto: 'text-ocre-700',
-    descripcion: 'Marcaste confianza alta y la respuesta era otra. Pasa mucho cuando se responde rápido.',
-    pista: 'Practica con tiempo, como en la prueba.',
-    consejo: 'Haz simulacros para acostumbrarte a responder con el reloj encima y, antes de confirmar, revisa tu procedimiento una vez.',
-    pasos: ['Haz un simulacro corto para practicar con tiempo.', 'Antes de confirmar, revisa tu procedimiento una vez.', 'Si dudas, marca una confianza más baja: también es información útil.'],
+    descripcion: 'Marcaste que estabas seguro y la respuesta era otra. Hay una idea que das por cierta y no lo es.',
+    pista: 'Antes de confirmar, explica por qué descartas las otras opciones.',
+    consejo: 'Busca en la explicación la idea que dabas por cierta y, antes de confirmar, explica por qué descartas las otras opciones.',
+    pasos: ['Abre el ejercicio en tu historial y encuentra el paso donde tu respuesta se separa de la correcta.', 'Antes de confirmar, explica por qué descartas cada una de las otras opciones.', 'Si dudas, márcalo: así se sabe mejor qué repasar.'],
   },
 ] as const
 
@@ -175,7 +175,7 @@ export function TiposDeError() {
                   </div>
                   <div id={`consejo-error-${i}`} hidden={!expandido} className={cn('border-t px-5 py-5 xl:px-6', t.fondo, t.borde)}>
                     <ol className="space-y-3">{t.pasos.map((paso, n) => <li key={paso} className="flex gap-2.5 text-sm leading-relaxed text-marino-800"><span className={cn('mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-superficie text-xs font-bold', t.texto)}>{n + 1}</span><span>{paso}</span></li>)}</ol>
-                    <Link to={t.tipo === 'Error cognitivo' ? '/historial' : t.tipo === 'Error de ansiedad' ? '/simulacros' : practica} className={cn('mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline', t.texto)}>{t.tipo === 'Error cognitivo' ? 'Ver mis explicaciones' : t.tipo === 'Error de ansiedad' ? 'Hacer un simulacro' : 'Practicar'}<ArrowRight className="size-4" aria-hidden="true" /></Link>
+                    <Link to={t.tipo === 'Error cognitivo' || t.tipo === 'Error de ansiedad' ? '/historial' : practica} className={cn('mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline', t.texto)}>{t.tipo === 'Error cognitivo' || t.tipo === 'Error de ansiedad' ? 'Ver mis explicaciones' : 'Practicar'}<ArrowRight className="size-4" aria-hidden="true" /></Link>
                   </div>
                 </article>
               })}
