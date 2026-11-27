@@ -70,11 +70,11 @@
   --color-escenario: #0f1a36;
   --color-sobre-fondo: #ffffff;
   --color-sobre-fondo-suave: #b8c3dc;
-  --color-superficie: #e4e9f4;
-  --color-campo: #f4f6fb;
-  --color-hueso: #d8deec;
-  --color-borde: #d2d9e8;
-  --color-borde-fuerte: #c8d0e2;
+  --color-superficie: #f8f9fc;
+  --color-campo: #ffffff;
+  --color-hueso: #f0f1f6;
+  --color-borde: #e7e9f0;
+  --color-borde-fuerte: #dfe2eb;
   --color-texto: #14243d;
   --color-texto-suave: #6b7280;
   --color-texto-tenue: #8a93a3;
@@ -246,6 +246,8 @@
   box-shadow: 0 10px 30px -12px rgb(4 10 30 / 0.55);
   border: 1px solid var(--color-borde);
   border-radius: var(--radius-panel);
+  background-image: radial-gradient(rgb(20 36 61 / 0.07) 1px, transparent 1.3px);
+  background-size: 18px 18px;
 }
 
 @utility fondo-vivo {
@@ -267,6 +269,8 @@
   box-shadow: 0 10px 30px -12px rgb(4 10 30 / 0.55);
   border: 1px solid var(--color-borde);
   border-radius: var(--radius-tarjeta-lg);
+  background-image: radial-gradient(rgb(20 36 61 / 0.07) 1px, transparent 1.3px);
+  background-size: 18px 18px;
 }
 
 @media (prefers-reduced-motion: reduce) {
