@@ -107,7 +107,7 @@ export function EstadisticasPage() {
   const ultimos = progreso.simulacros
 
   return (
-    <div className="superficie-oscura animate-entrar space-y-8">
+    <div className="animate-entrar space-y-8">
       {cabecera}
 
       <VitrinaDeLogros logros={progreso.logros} />

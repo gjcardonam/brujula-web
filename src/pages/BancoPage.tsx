@@ -264,7 +264,7 @@ export function BancoPage() {
     const vacio = !cargando && !error && componentes !== null && componentes.total === 0
 
     return (
-      <div className="superficie-oscura animate-entrar space-y-6">
+      <div className="animate-entrar space-y-6">
         {avisoDeError}
 
         {cargando && (
