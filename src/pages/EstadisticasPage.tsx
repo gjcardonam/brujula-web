@@ -121,9 +121,9 @@ export function EstadisticasPage() {
 
       {catalogos.componentes.length > 0 && (
         <div className="grid items-stretch gap-6 lg:grid-cols-2">
-          <section aria-labelledby="titulo-mapa" className="tarjeta flex flex-col px-6 py-5">
+          <section aria-labelledby="titulo-mapa" className="tarjeta flex flex-col px-7 py-7 sm:px-9 sm:py-8">
             <h2 id="titulo-mapa" className="text-lg font-bold text-marino-800">Componente y competencia</h2>
-            <div className="mt-4 flex-1">
+            <div className="mt-5 flex-1">
               <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
             </div>
           </section>
