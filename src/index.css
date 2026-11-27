@@ -70,10 +70,11 @@
   --color-escenario: #0f1a36;
   --color-sobre-fondo: #ffffff;
   --color-sobre-fondo-suave: #b8c3dc;
-  --color-superficie: #ffffff;
-  --color-hueso: #f4f1ea;
-  --color-borde: #eee7dc;
-  --color-borde-fuerte: #e9e3d8;
+  --color-superficie: #e4e9f4;
+  --color-campo: #f4f6fb;
+  --color-hueso: #d8deec;
+  --color-borde: #d2d9e8;
+  --color-borde-fuerte: #c8d0e2;
   --color-texto: #14243d;
   --color-texto-suave: #6b7280;
   --color-texto-tenue: #8a93a3;
@@ -277,55 +278,4 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Ensayo: secciones oscuras sobre el escenario; mismos tokens, otros valores. */
-.superficie-oscura {
-  --color-superficie: #172449;
-  --color-texto: #eef2ff;
-  --color-marino-800: #f1f4ff;
-  --color-marino-700: #dfe5ff;
-  --color-marino-200: rgb(255 255 255 / 0.3);
-  --color-marino-100: rgb(255 255 255 / 0.12);
-  --color-marino-50: rgb(255 255 255 / 0.06);
-  --color-texto-suave: rgb(226 232 255 / 0.72);
-  --color-texto-tenue: rgb(226 232 255 / 0.5);
-  --color-borde: rgb(255 255 255 / 0.1);
-  --color-borde-fuerte: rgb(255 255 255 / 0.16);
-  --color-hueso: rgb(255 255 255 / 0.06);
-  --color-violeta-50: rgb(139 124 240 / 0.16);
-  --color-violeta-100: rgb(139 124 240 / 0.24);
-  --color-violeta-200: rgb(139 124 240 / 0.36);
-  --color-violeta-700: #c1b8ff;
-  --color-teal-50: rgb(45 200 185 / 0.14);
-  --color-teal-100: rgb(45 200 185 / 0.22);
-  --color-teal-200: rgb(45 200 185 / 0.34);
-  --color-teal-700: #7fe8da;
-  --color-ocre-50: rgb(245 158 11 / 0.14);
-  --color-ocre-100: rgb(245 158 11 / 0.22);
-  --color-ocre-200: rgb(245 158 11 / 0.34);
-  --color-ocre-700: #ffc56b;
-  --color-exito-50: rgb(16 185 129 / 0.14);
-  --color-exito-200: rgb(16 185 129 / 0.32);
-  --color-exito-700: #6ee7b7;
-  --color-error-50: rgb(239 68 68 / 0.14);
-  --color-error-200: rgb(239 68 68 / 0.32);
-  --color-error-700: #ff9b9b;
-  --color-ambar-50: rgb(245 158 11 / 0.14);
-  --mapa-desde: #1e2c58;
-  --mapa-hasta: #8b7cf0;
-}
-
-.superficie-oscura .tarjeta,
-.superficie-oscura .panel {
-  box-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.7);
-}
-
-.superficie-oscura [data-slot="button"],
-.superficie-oscura .bg-white,
-.superficie-oscura .bg-ambar-500,
-.superficie-oscura .bg-superficie-clara {
-  --color-marino-800: #14243d;
-  --color-texto-suave: #6b7280;
-  --color-superficie: #ffffff;
 }
