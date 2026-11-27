@@ -61,6 +61,14 @@ function Pildora({
   )
 }
 
+function filtroDeLista(componente: number | null, competencia: number | null): string {
+  const q = new URLSearchParams()
+  if (componente) q.set('componente', String(componente))
+  if (competencia) q.set('competencia', String(competencia))
+  const texto = q.toString()
+  return texto ? `?${texto}` : ''
+}
+
 function VolverALaRuta() {
   return (
     <Link
@@ -196,14 +204,16 @@ export function BancoPage() {
     return () => { vivo = false }
   }, [modoRuta, componente, competencia, pagina, reintento])
 
-  const filtrar = useCallback((id: number | null, todos = false, idCompetencia: number | null = null) => {
+  const filtrar = useCallback((idComponente: number | null, idCompetencia: number | null = null) => {
     const q = new URLSearchParams()
-    if (id) q.set('componente', String(id))
-    if (todos) q.set('vista', 'todos')
+    if (idComponente) q.set('componente', String(idComponente))
     if (idCompetencia) q.set('competencia', String(idCompetencia))
+    if (!esAdmin && !idComponente && !idCompetencia) q.set('vista', 'todos')
     q.set('pagina', '0')
     setParams(q)
-  }, [setParams])
+  }, [setParams, esAdmin])
+
+  const irALaRuta = useCallback(() => setParams(new URLSearchParams()), [setParams])
 
   const irPagina = useCallback((p: number) => {
     const q = new URLSearchParams(params)
@@ -354,29 +364,20 @@ export function BancoPage() {
           </Button>
         </header>
       ) : nombreComponente ? (
-        <CabeceraDeLista nombre={nombreComponente} cantidad={cantidadComponente} />
+        <CabeceraDeLista nombre={nombreComponente} cantidad={competencia ? datos?.totalElementos ?? cantidadComponente : cantidadComponente} />
       ) : verTodos ? (
-        <CabeceraTodos cantidad={componentes?.total ?? 0} />
+        <CabeceraTodos cantidad={competencia ? datos?.totalElementos ?? 0 : componentes?.total ?? 0} />
       ) : null}
 
       {componentes ? (
         <div role="group" aria-label="Filtrar por componente" className="flex flex-wrap gap-2.5">
           <Pildora
-            activo={componente === null && !verTodos}
-            nombre={esAdmin ? 'Todos' : 'Mi ruta'}
+            activo={componente === null}
+            nombre={esAdmin ? 'Todos' : 'Todos los componentes'}
             cantidad={componentes.total}
             conIcono={false}
-            onClick={() => filtrar(null)}
+            onClick={() => filtrar(null, competencia)}
           />
-          {!esAdmin && (
-            <Pildora
-              activo={componente === null && verTodos}
-              nombre="Todos"
-              cantidad={componentes.total}
-              conIcono={false}
-              onClick={() => filtrar(null, true)}
-            />
-          )}
           {listaComponentes.map(c => (
             <Pildora
               key={c.id}
@@ -384,19 +385,19 @@ export function BancoPage() {
               nombre={c.nombre}
               cantidad={c.cantidad}
               conIcono
-              onClick={() => filtrar(c.id)}
+              onClick={() => filtrar(c.id, competencia)}
             />
           ))}
         </div>
       ) : null}
 
-      {!esAdmin && verTodos && componente === null && competencias.length > 0 && (
+      {!esAdmin && competencias.length > 0 && (
         <div role="group" aria-label="Filtrar por competencia" className="flex flex-wrap gap-2.5">
           <Pildora
             activo={competencia === null}
             nombre="Todas las competencias"
             conIcono={false}
-            onClick={() => filtrar(null, true)}
+            onClick={() => filtrar(componente, null)}
           />
           {competencias.map(c => (
             <Pildora
@@ -404,7 +405,7 @@ export function BancoPage() {
               activo={competencia === c.id}
               nombre={c.nombre}
               conIcono={false}
-              onClick={() => filtrar(null, true, c.id)}
+              onClick={() => filtrar(componente, c.id)}
             />
           ))}
         </div>
@@ -428,7 +429,13 @@ export function BancoPage() {
           </>
         )}
 
-        {vacio && (
+        {vacio && (competencia ? (
+          <EstadoVacio
+            titulo="No hay ejercicios con estos filtros"
+            descripcion="Prueba con otra competencia u otro componente."
+            accion={<Button variant="contorno" onClick={() => filtrar(componente, null)}>Quitar el filtro de competencia</Button>}
+          />
+          ) : (
           <EstadoVacio
             titulo={componente
               ? 'Aún no hay ejercicios disponibles para este componente'
@@ -442,13 +449,13 @@ export function BancoPage() {
             }
             accion={
               componente
-                ? <Button variant="contorno" onClick={() => filtrar(null)}>{esAdmin ? 'Ver todo el banco' : 'Volver a la ruta'}</Button>
+                ? <Button variant="contorno" onClick={esAdmin ? () => filtrar(null) : irALaRuta}>{esAdmin ? 'Ver todo el banco' : 'Volver a la ruta'}</Button>
                 : esAdmin
                   ? <Button asChild variant="acento"><Link to="/admin/ejercicios/nuevo">Crear ejercicio</Link></Button>
                   : undefined
             }
           />
-        )}
+        ))}
 
         {!cargando && datos && datos.contenido.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -468,7 +475,7 @@ export function BancoPage() {
                       key={t.id}
                       tarjeta={t}
                       mostrarComponente={componente === null}
-                      destino={`/ejercicios/${t.id}${componente ? `?componente=${componente}` : competencia ? `?competencia=${competencia}` : ''}`}
+                      destino={`/ejercicios/${t.id}${filtroDeLista(componente, competencia)}`}
                     />
                   ),
             )}

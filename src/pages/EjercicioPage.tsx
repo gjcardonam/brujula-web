@@ -130,7 +130,7 @@ export function EjercicioPage() {
   }, [resultado])
 
   const filtroActual = filtroDe(componente, competencia)
-  const volver = competencia ? `/banco?vista=todos&competencia=${competencia}` : `/banco${componente ? `?componente=${componente}` : ''}`
+  const volver = `/banco${filtroActual}`
 
   async function confirmar() {
     if (!ejercicio || seleccion === null || confianza === null) return
