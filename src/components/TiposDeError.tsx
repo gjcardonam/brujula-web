@@ -210,7 +210,7 @@ export function TiposDeError() {
                         </div>
                       </div>
                     </div>
-                    <div key={activo.tipo} className="grid flex-1 gap-6 px-6 py-6 sm:px-8 xl:grid-cols-2">
+                    <div key={activo.tipo} className="grid flex-1 gap-6 px-6 pt-6 pb-7 sm:px-8 xl:grid-cols-2">
                       {([['practica', 'Cuando practicas'], ['examen', 'En el examen']] as const).map(([clave, nombre]) => (
                         <section key={clave}>
                           <h4 className={cn('mb-3 text-xs font-bold tracking-[0.08em] uppercase', activo.texto)}>{nombre}</h4>
@@ -230,11 +230,6 @@ export function TiposDeError() {
                           </ul>
                         </section>
                       ))}
-                    </div>
-                    <div className="px-6 pb-6 sm:px-8">
-                      <Button asChild variant="acento" className="max-sm:w-full">
-                        <Link to={practica}>Practicar ahora <ArrowRight aria-hidden="true" /></Link>
-                      </Button>
                     </div>
                   </div>
                 </div>
