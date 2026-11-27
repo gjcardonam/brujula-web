@@ -6,6 +6,7 @@ import { Aviso } from '@/components/Aviso'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { EvolucionDeSimulacros } from '@/components/Progreso'
 import { MapaDeZonas } from '@/components/Resumen'
+import { Arana } from '@/components/Arana'
 import { VitrinaDeLogros } from '@/components/Medallas'
 import { TiposDeError } from '@/components/TiposDeError'
 import { Button } from '@/components/ui/button'
@@ -123,7 +124,6 @@ export function EstadisticasPage() {
         )}
       </section>
 
-      <TiposDeError />
 
       {catalogos.componentes.length > 0 && (
         <Seccion id="titulo-mapa" titulo="Componente y competencia">
@@ -131,6 +131,15 @@ export function EstadisticasPage() {
         </Seccion>
       )}
 
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <TiposDeError apilado />
+        {catalogos.componentes.length > 0 && (
+          <section aria-label="Esta semana frente a la semana pasada" className="tarjeta px-5 py-6 lg:sticky lg:top-24">
+            <Arana perfil={progreso.perfil} componentes={catalogos.componentes} competencias={catalogos.competencias} />
+          </section>
+        )}
+      </div>
     </div>
   )
 }

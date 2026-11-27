@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, BookOpen, BookOpenText, CheckCheck, CircleHelp, Hand, Hourglass, ListX, PenLine, RefreshCw, Repeat, Ruler,
-  ScanSearch, type LucideIcon,
+  ArrowRight, BookOpen, BookOpenText, CheckCheck, CircleHelp, ClipboardList, Coffee, Hand, Highlighter, Hourglass,
+  Lightbulb, ListX, MessageCircle, PenLine, RefreshCw, Repeat, Ruler, ScanSearch, Search, SkipForward, Table, Target,
+  Timer, Wind, type LucideIcon,
 } from 'lucide-react'
 import { cn } from 'cn'
 import { api, mensajeDe } from '@/api/client'
@@ -17,22 +18,45 @@ import { pct } from '@/utils/formato'
 
 interface Recomendacion { icono: LucideIcon; titulo: string; texto: string }
 
-const RECOMENDACIONES: Record<string, Recomendacion[]> = {
-  'Error cognitivo': [
-    { icono: BookOpen, titulo: 'Lee el porqué', texto: 'En cada error, lee la explicación de la opción correcta antes de seguir.' },
-    { icono: PenLine, titulo: 'Anota la regla', texto: 'Escribe con tus palabras la fórmula o la idea que te faltó.' },
-    { icono: Repeat, titulo: 'Prueba otro parecido', texto: 'Resuelve otro del mismo tema sin mirar la respuesta.' },
-  ],
-  'Error de hábito': [
-    { icono: ScanSearch, titulo: 'Lee la pregunta completa', texto: 'Ubica qué te piden antes de mirar las opciones.' },
-    { icono: Ruler, titulo: 'Revisa signos y unidades', texto: 'Antes de confirmar, mira signos, unidades, decimales y porcentajes.' },
-    { icono: CheckCheck, titulo: '¿Tiene sentido?', texto: 'Compara tu resultado con los datos del problema.' },
-  ],
-  'Error de ansiedad': [
-    { icono: Hand, titulo: 'Frena antes de confirmar', texto: 'Si la respuesta te salió muy rápido, léela otra vez.' },
-    { icono: ListX, titulo: 'Descarta con razones', texto: 'Di por qué cada una de las otras opciones es falsa.' },
-    { icono: CircleHelp, titulo: 'Marca cuando dudes', texto: 'Si no estás seguro, márcalo. Así ves mejor qué repasar.' },
-  ],
+const RECOMENDACIONES: Record<string, { practica: Recomendacion[]; examen: Recomendacion[] }> = {
+  'Error cognitivo': {
+    practica: [
+      { icono: BookOpen, titulo: 'Repasa el tema desde la base', texto: 'Busca la definición o la fórmula y copia en tu cuaderno un ejemplo resuelto paso a paso.' },
+      { icono: PenLine, titulo: 'Aprende de cada error', texto: 'Lee la explicación de la opción correcta y anota en una frase qué idea te faltó.' },
+      { icono: Repeat, titulo: 'Practica en bloque', texto: 'Haz ejercicios seguidos del mismo componente hasta acertar 4 de 5.' },
+      { icono: MessageCircle, titulo: 'Explícaselo a alguien', texto: 'Si puedes explicar el tema en voz alta sin mirar, ya lo entendiste.' },
+    ],
+    examen: [
+      { icono: SkipForward, titulo: 'Empieza por lo que sabes', texto: 'Si una pregunta te bloquea, déjala para el final y sigue con las demás.' },
+      { icono: ListX, titulo: 'Descarta lo imposible', texto: 'Elimina las opciones que no cumplen los datos; así aumentas la probabilidad de acertar.' },
+      { icono: Table, titulo: 'Usa lo que te dan', texto: 'Muchas veces la tabla, la gráfica o el texto traen el dato que necesitas.' },
+    ],
+  },
+  'Error de hábito': {
+    practica: [
+      { icono: ClipboardList, titulo: 'Lleva la cuenta de tus descuidos', texto: 'Anota cada error por descuido: signo, unidad, porcentaje. Vas a ver cuál se repite.' },
+      { icono: Target, titulo: 'Una revisión fija', texto: 'Antes de confirmar cada ejercicio, revisa siempre lo mismo: qué te están preguntando.' },
+      { icono: Coffee, titulo: 'No practiques cansado', texto: 'Si empiezas a fallar cosas que sabes, descansa cinco minutos y vuelve.' },
+    ],
+    examen: [
+      { icono: Highlighter, titulo: 'Subraya qué te piden', texto: 'Marca la palabra clave: total, diferencia, porcentaje, mayor o menor.' },
+      { icono: Search, titulo: 'Ojo con las palabras pequeñas', texto: '«No», «excepto», «a lo sumo» y «por lo menos» cambian la respuesta.' },
+      { icono: Ruler, titulo: 'Revisa las unidades', texto: 'Mira si tu resultado está en las unidades que piden: cm, m, minutos o %.' },
+      { icono: CheckCheck, titulo: '¿Tiene sentido?', texto: 'Un precio negativo o un 150 % te avisan que algo falló. Compara con los datos.' },
+    ],
+  },
+  'Error de ansiedad': {
+    practica: [
+      { icono: Lightbulb, titulo: 'Corrige la idea equivocada', texto: 'Cuando falles estando seguro, escribe la regla que creías cierta y cómo es en realidad.' },
+      { icono: CircleHelp, titulo: 'Marca tu confianza con honestidad', texto: 'Usa «Seguro» solo si podrías explicar por qué. Así tus estadísticas muestran lo que de verdad sabes.' },
+      { icono: Timer, titulo: 'Haz simulacros', texto: 'Responder con tiempo te acostumbra a decidir sin precipitarte.' },
+    ],
+    examen: [
+      { icono: Hand, titulo: 'Frena cuando parezca obvio', texto: 'Si la respuesta te salió en segundos, léela una vez más antes de marcar.' },
+      { icono: ListX, titulo: 'Descarta con razones', texto: 'Antes de marcar, di por qué cada una de las otras opciones es falsa.' },
+      { icono: Wind, titulo: 'Respira y sigue', texto: 'Si una pregunta te pone nervioso, respira hondo, pasa a la siguiente y vuelve después.' },
+    ],
+  },
 }
 
 const DEGRADADO: Record<string, string> = {
@@ -77,13 +101,14 @@ function CargandoErrores() {
   </div>
 }
 
-export function TiposDeError() {
+export function TiposDeError({ apilado = false }: { apilado?: boolean }) {
   const [componente, setComponente] = useState('')
   const [datos, setDatos] = useState<ErroresDelEstudiante | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [cargando, setCargando] = useState(true)
   const [reintento, setReintento] = useState(0)
   const [elegido, setElegido] = useState<string | null>(null)
+  const [momento, setMomento] = useState<'practica' | 'examen'>('practica')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -105,7 +130,7 @@ export function TiposDeError() {
 
   return <div className="space-y-5">
     <section aria-labelledby="patrones-titulo" className="space-y-5">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className={cn('flex flex-col justify-between gap-4', !apilado && 'sm:flex-row sm:items-end')}>
         <div><h2 id="patrones-titulo" className="text-xl font-bold text-white sm:text-2xl">Tipos de error</h2><p className="mt-1 text-sm text-sobre-fondo-suave">Cómo se reparten tus respuestas incorrectas.</p></div>
         <div role="group" aria-label="Filtrar por componente" className="flex flex-wrap gap-2">
           {[{ id: '', nombre: 'Todos' }, ...(datos?.componentesConIntentos ?? []).map(c => ({ id: String(c.id), nombre: c.nombre }))].map(c => {
@@ -139,7 +164,7 @@ export function TiposDeError() {
             descripcion={componente ? 'Aún no hay suficiente información para mostrar tus errores en este componente.' : 'Cuando respondas mal algún ejercicio, aquí vas a ver por qué pudo pasar y qué puedes hacer.'}
             accion={<div className="flex flex-wrap justify-center gap-3"><Button asChild variant="acento"><Link to={practica}>Ir a practicar <ArrowRight aria-hidden="true" /></Link></Button>{componente && <Button variant="contorno" onClick={() => setComponente('')}>Ver todos</Button>}</div>}
           /> : <div className="space-y-5">
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className={cn('grid gap-4', !apilado && 'md:grid-cols-3')}>
               {[...TIPOS].sort((a, b) => (datos.distribucion.find(d => d.tipo === b.tipo)?.cantidad ?? 0) - (datos.distribucion.find(d => d.tipo === a.tipo)?.cantidad ?? 0)).map((t, i) => {
                 const d = datos.distribucion.find(d => d.tipo === t.tipo)
                 const cantidad = d?.cantidad ?? 0
@@ -149,7 +174,7 @@ export function TiposDeError() {
                   <button
                     key={t.tipo}
                     type="button"
-                    onClick={() => setElegido(t.tipo)}
+                    onClick={() => { setMomento('practica'); setElegido(t.tipo) }}
                     className={cn(
                       'group relative flex flex-col overflow-hidden rounded-tarjeta-lg p-5 text-left transition-transform hover:-translate-y-1 active:translate-y-0 xl:p-6',
                       primero
@@ -168,7 +193,7 @@ export function TiposDeError() {
                       </span>
                     </span>
                     <span className={cn('relative mt-3 block text-sm font-semibold', primero ? 'text-white/90' : 'text-marino-800')}>{t.significa}</span>
-                    <span className="relative mt-auto flex items-end justify-between gap-3 pt-6">
+                    <span className={cn('relative mt-auto flex items-end justify-between gap-3', apilado ? 'pt-4' : 'pt-6')}>
                       <span>
                         <span className={cn('block font-titular leading-none font-bold tabular-nums', primero ? 'text-3xl' : 'text-3xl text-marino-800')}>{cantidad}</span>
                         <span className={cn('block text-xs', primero ? 'text-white/80' : 'text-texto-suave')}>{cantidad === 1 ? 'vez' : 'veces'} · {pct(d?.porcentaje ?? 0)}</span>
@@ -204,12 +229,26 @@ export function TiposDeError() {
                 {t.significa} Te ha pasado {d?.cantidad ?? 0} {(d?.cantidad ?? 0) === 1 ? 'vez' : 'veces'}.
               </DialogDescription>
             </div>
-            <div className="space-y-3 px-6 py-5">
-              <ul className="space-y-3">
-                {RECOMENDACIONES[t.tipo].map((r, n) => {
+            <div className="max-h-[60dvh] space-y-3 overflow-y-auto px-6 py-5">
+              <div role="tablist" aria-label="Cuándo usar estas recomendaciones" className="grid grid-cols-2 gap-1 rounded-full bg-hueso p-1">
+                {([['practica', 'Cuando practicas'], ['examen', 'En el examen']] as const).map(([clave, nombre]) => (
+                  <button
+                    key={clave}
+                    type="button"
+                    role="tab"
+                    aria-selected={momento === clave}
+                    onClick={() => setMomento(clave)}
+                    className={cn('h-10 rounded-full text-sm font-bold transition-colors', momento === clave ? cn('bg-superficie shadow-[0_2px_0_rgb(0_0_0/0.08)]', t.texto) : 'text-texto-suave hover:text-marino-800')}
+                  >
+                    {nombre}
+                  </button>
+                ))}
+              </div>
+              <ul key={momento} className="space-y-3">
+                {RECOMENDACIONES[t.tipo][momento].map((r, n) => {
                   const IconoR = r.icono
                   return (
-                    <li key={r.titulo} className="flex items-start gap-3.5 rounded-control-lg border-2 border-borde bg-superficie p-3.5 animate-entrar" style={{ animationDelay: `${n * 80}ms` }}>
+                    <li key={r.titulo} className="flex items-start gap-3.5 rounded-control-lg border-2 border-borde bg-superficie p-3.5 animate-entrar" style={{ animationDelay: `${n * 70}ms` }}>
                       <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', t.fondo, t.texto)}><IconoR className="size-5" aria-hidden="true" /></span>
                       <span>
                         <span className="block text-base font-bold text-marino-800">{r.titulo}</span>

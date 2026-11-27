@@ -153,4 +153,9 @@ export interface Progreso {
   confianza: { seguro: number; seguroCorrectas: number; dudando: number; dudandoCorrectas: number }
   simulacros: { id: number; fecha: string; totalPreguntas: number; correctas: number; porcentaje: number }[]
   logros: Logro[]
+  perfil: AreaDelPerfil[]
+}
+export interface AreaDelPerfil {
+  tipo: 'COMPONENTE' | 'COMPETENCIA'; id: number; nombre: string
+  intentosAhora: number; ahora: number | null; intentosAntes: number; antes: number | null
 }
