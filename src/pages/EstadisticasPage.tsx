@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, mensajeDe } from '@/api/client'
-import type { Catalogos, Estadisticas, Item } from '@/api/types'
+import type { Catalogos, ErroresDelEstudiante, Estadisticas, Item } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { Cabecera } from '@/components/Cabecera'
-import { Cifra } from '@/components/Desempeno'
 import { EstadoVacio } from '@/components/EstadoVacio'
-import { Confianza, EvolucionDeSimulacros, Logros, MapaDeAreas, TarjetasDeArea } from '@/components/Progreso'
+import { EvolucionDeSimulacros, Logros } from '@/components/Progreso'
+import { ComoRespondes, MapaDeZonas, TuResumen } from '@/components/Resumen'
 import { TiposDeError } from '@/components/TiposDeError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { porcentaje } from '@/utils/formato'
 
 function Seccion({ id, titulo, descripcion, children }: { id: string; titulo: string; descripcion?: string; children: React.ReactNode }) {
   return (
@@ -27,6 +26,15 @@ export function EstadisticasPage() {
   const [error, setError] = useState<string | null>(null)
   const [reintento, setReintento] = useState(0)
   const [catalogos, setCatalogos] = useState<{ componentes: Item[]; competencias: Item[] }>({ componentes: [], competencias: [] })
+
+  const [errores, setErrores] = useState<ErroresDelEstudiante | null>(null)
+  useEffect(() => {
+    let vivo = true
+    api<ErroresDelEstudiante>('/estadisticas/errores')
+      .then(e => { if (vivo) setErrores(e) })
+      .catch(() => undefined)
+    return () => { vivo = false }
+  }, [])
 
   useEffect(() => {
     let vivo = true
@@ -109,59 +117,26 @@ export function EstadisticasPage() {
     )
   }
 
-  const { resumen, progreso } = datos
-  const { actividad } = progreso
+  const { progreso } = datos
   const ultimos = progreso.simulacros
-  const ultimo = ultimos.length > 0 ? ultimos[ultimos.length - 1] : null
-  const anterior = ultimos.length > 1 ? ultimos[ultimos.length - 2] : null
-  const cambio = ultimo && anterior ? ultimo.porcentaje - anterior.porcentaje : null
 
   return (
     <div className="animate-entrar space-y-8">
       {cabecera}
 
-      <section aria-label="Resumen" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Cifra
-          valor={resumen.intentados > 0 ? porcentaje(resumen.porcentajeAciertos) : '—'}
-          etiqueta="De aciertos"
-          detalle={`${resumen.correctas} de ${resumen.intentados} respuestas`}
-        />
-        <Cifra
-          valor={`${actividad.rachaActual} ${actividad.rachaActual === 1 ? 'día' : 'días'}`}
-          etiqueta="Seguidos practicando"
-          detalle={`Tu mejor racha: ${actividad.mejorRacha} ${actividad.mejorRacha === 1 ? 'día' : 'días'}`}
-        />
-        <Cifra
-          valor={actividad.ejerciciosEstaSemana}
-          etiqueta="Respuestas esta semana"
-          detalle={`${actividad.diasEstaSemana} de 7 días`}
-        />
-        <Cifra
-          valor={ultimo ? porcentaje(ultimo.porcentaje) : '—'}
-          etiqueta="Último simulacro"
-          detalle={cambio === null ? (ultimo ? `${ultimo.correctas} de ${ultimo.totalPreguntas}` : 'Todavía no has hecho uno')
-            : `${cambio >= 0 ? '+' : ''}${porcentaje(cambio)} frente al anterior`}
-        />
+      <section aria-label="Tu resumen">
+        <TuResumen progreso={progreso} errores={errores} />
       </section>
 
       {catalogos.componentes.length > 0 && (
-        <>
-          <section aria-labelledby="titulo-componentes" className="space-y-3">
-            <h2 id="titulo-componentes" className="text-xl font-bold text-white">Por componente</h2>
-            <TarjetasDeArea areas={datos.porComponente} todas={catalogos.componentes} tipo="componente" />
-          </section>
-          <section aria-labelledby="titulo-competencias" className="space-y-3">
-            <h2 id="titulo-competencias" className="text-xl font-bold text-white">Por competencia</h2>
-            <TarjetasDeArea areas={datos.porCompetencia} todas={catalogos.competencias} tipo="competencia" />
-          </section>
-          <Seccion id="titulo-mapa" titulo="Componente y competencia">
-            <MapaDeAreas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
-          </Seccion>
-        </>
+        <section aria-labelledby="titulo-mapa" className="space-y-1">
+          <h2 id="titulo-mapa" className="text-xs font-bold tracking-[0.1em] text-ambar-200 uppercase">Tu mapa</h2>
+          <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
+        </section>
       )}
 
-      <Seccion id="titulo-confianza" titulo="Tu confianza">
-        <Confianza niveles={datos.porConfianza} />
+      <Seccion id="titulo-confianza" titulo="Cómo respondes">
+        <ComoRespondes datos={progreso.confianza} />
       </Seccion>
 
       <Seccion id="titulo-simulacros" titulo="Simulacros">

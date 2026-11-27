@@ -142,7 +142,7 @@ export interface Estadisticas {
 
 export interface Celda {
   idComponente: number; componente: string; idCompetencia: number; competencia: string
-  intentos: number; correctas: number; porcentaje: number
+  intentos: number; correctas: number; porcentaje: number; nivel: 'EXPLORANDO' | 'POR_REFORZAR' | 'EN_CAMINO' | 'DOMINADA'
 }
 export interface Logro {
   clave: string; nombre: string; descripcion: string; progreso: number; meta: number; obtenidoEn: string | null
