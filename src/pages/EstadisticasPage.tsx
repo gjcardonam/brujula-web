@@ -125,21 +125,20 @@ export function EstadisticasPage() {
       </section>
 
 
+
+
       {catalogos.componentes.length > 0 && (
-        <Seccion id="titulo-mapa" titulo="Componente y competencia">
-          <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
-        </Seccion>
-      )}
-
-
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <TiposDeError apilado />
-        {catalogos.componentes.length > 0 && (
-          <section aria-label="Esta semana frente a la semana pasada" className="tarjeta px-5 py-6 lg:sticky lg:top-24">
+        <div className="grid items-stretch gap-6 lg:grid-cols-2">
+          <Seccion id="titulo-mapa" titulo="Componente y competencia">
+            <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
+          </Seccion>
+          <section aria-label="Esta semana frente a la semana pasada" className="tarjeta flex items-center justify-center px-4 py-5">
             <Arana perfil={progreso.perfil} componentes={catalogos.componentes} competencias={catalogos.competencias} />
           </section>
-        )}
-      </div>
+        </div>
+      )}
+
+      <TiposDeError />
     </div>
   )
 }

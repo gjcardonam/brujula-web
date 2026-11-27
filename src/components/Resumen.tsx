@@ -29,22 +29,21 @@ export function MapaDeZonas({ celdas, componentes, competencias }: {
     ? [...conIntentos].sort((a, b) => a.porcentaje - b.porcentaje || b.intentos - a.intentos)[0]
     : null
   return (
-    <div className="mx-auto grid max-w-[980px] grid-cols-[auto_repeat(3,1fr)] gap-1.5 sm:grid-cols-[minmax(150px,190px)_repeat(3,1fr)] sm:gap-2.5">
+    <div className="mx-auto grid grid-cols-[auto_repeat(3,1fr)] gap-1.5 sm:gap-2">
         <span />
         {competencias.map(k => (
           <span key={k.id} className="self-end px-1 pb-1 text-center text-xs font-bold text-marino-800 sm:text-sm">
-            <span className="sm:hidden">{k.nombre.split(' ')[0]}</span>
-            <span className="max-sm:hidden">{k.nombre}</span>
+            {k.nombre.split(' ')[0]}
           </span>
         ))}
         {componentes.map(c => {
           const tono = tonoDeComponente(c.nombre)
           return [
-            <span key={`f-${c.id}`} title={c.nombre} className="flex items-center gap-2.5 text-base font-bold text-marino-800">
+            <span key={`f-${c.id}`} title={c.nombre} className="flex items-center gap-2 pr-1 text-sm font-bold text-marino-800">
               <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-ficha', tono.fondoSuave, tono.icono)}>
                 <IconoComponente nombre={c.nombre} className="size-[18px]" />
               </span>
-              <span className="max-sm:sr-only">{c.nombre}</span>
+              <span className="max-sm:sr-only">{c.nombre.split(' ')[0]}</span>
             </span>,
             ...competencias.map(k => {
               const celda = buscar(c.id, k.id)
@@ -59,7 +58,7 @@ export function MapaDeZonas({ celdas, componentes, competencias }: {
                   aria-label={`${c.nombre}, ${k.nombre}: ${celda ? `${porcentaje(celda.porcentaje)}, ${celda.correctas} de ${celda.intentos}` : 'sin intentos'}${esMejor ? ', tu mejor cruce' : ''}${esPeor ? ', donde más te cuesta' : ''}. Practicar`}
                   style={celda ? fondoPara(celda.porcentaje) : undefined}
                   className={cn(
-                    'relative flex h-[68px] flex-col sm:h-[80px] items-center justify-center rounded-[16px] transition-transform hover:-translate-y-0.5',
+                    'relative flex h-[64px] flex-col sm:h-[100px] items-center justify-center rounded-[16px] transition-transform hover:-translate-y-0.5',
                     celda ? (oscuro ? 'text-white' : 'text-marino-800') : 'border-2 border-dashed border-borde-fuerte text-texto-tenue',
                   )}
                 >
