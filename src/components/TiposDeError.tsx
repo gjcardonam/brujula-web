@@ -59,6 +59,12 @@ const RECOMENDACIONES: Record<string, { practica: Recomendacion[]; examen: Recom
   },
 }
 
+const COLORES_DIBUJO_EXAMEN: Record<string, [string, string, string]> = {
+  'Error cognitivo': ['#5a45d6', '#1c1559', '#ffd84d'],
+  'Error de hábito': ['#13a08f', '#043a35', '#ffb057'],
+  'Error de ansiedad': ['#d9791a', '#4f2a03', '#7aa6ff'],
+}
+
 const COLORES_DIBUJO: Record<string, [string, string, string]> = {
   'Error cognitivo': ['#a493ff', '#3b2fa8', '#ffd84d'],
   'Error de hábito': ['#5fe0cf', '#0b6b63', '#ffb057'],
@@ -267,7 +273,7 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
                           <div className="grid flex-1 content-start gap-7 px-6 py-7 sm:px-8 xl:grid-cols-2">
                             {([['practica', 'Cuando practicas'], ['examen', 'En el examen']] as const).map(([clave, nombre]) => (
                               <section key={clave}>
-                                <h4 className={cn('mb-3 text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{nombre}</h4>
+                                <h4 className={cn('mb-3 inline-block rounded-full px-3 py-1 text-xs font-bold tracking-[0.08em] uppercase', clave === 'examen' ? cn(t.barra, 'text-white') : cn(t.fondo, t.texto))}>{nombre}</h4>
                                 <ul className="space-y-2.5">
                                   {RECOMENDACIONES[t.tipo][clave].map(r => {
                                     const IconoR = r.icono
@@ -278,9 +284,9 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
                                           onClick={() => setAbierta({ tipo: t.tipo, indice: (clave === 'practica' ? 0 : RECOMENDACIONES[t.tipo].practica.length) + RECOMENDACIONES[t.tipo][clave].indexOf(r) })}
                                           className="group flex w-full items-center gap-3.5 rounded-control-lg border-2 border-borde bg-superficie p-2 pr-3 text-left transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-marino-200 hover:shadow-[0_6px_14px_-8px_rgb(0_0_0/0.25)]"
                                         >
-                                          <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', t.fondo, t.texto)}><IconoR className="size-5" aria-hidden="true" /></span>
+                                          <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', clave === 'examen' ? cn(t.barra, 'text-white') : cn(t.fondo, t.texto))}><IconoR className="size-5" aria-hidden="true" /></span>
                                           <span className="flex-1 text-base font-bold text-marino-800">{r.titulo}</span>
-                                          <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold', t.fondo, t.texto)}>
+                                          <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold', clave === 'examen' ? cn(t.barra, 'text-white') : cn(t.fondo, t.texto))}>
                                             Ver más
                                             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                                           </span>
@@ -306,44 +312,55 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
     </section>
 
     <Dialog open={abierta !== null} onOpenChange={v => { if (!v) setAbierta(null) }}>
-      <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto p-0 sm:max-w-[500px] sm:p-0 [&>[data-slot=dialog-close]]:text-white">
+      <DialogContent className="gap-0 p-0 sm:max-w-[500px] sm:p-0 [&>[data-slot=dialog-close]]:text-white">
         {abierta && (() => {
           const t = TIPOS.find(x => x.tipo === abierta.tipo) ?? TIPOS[0]
           const todas = [...RECOMENDACIONES[t.tipo].practica, ...RECOMENDACIONES[t.tipo].examen]
           const total = todas.length
           const indice = ((abierta.indice % total) + total) % total
           const r = todas[indice]
-          const momento = indice < RECOMENDACIONES[t.tipo].practica.length ? 'Cuando practicas' : 'En el examen'
+          const enExamen = indice >= RECOMENDACIONES[t.tipo].practica.length
+          const momento = enExamen ? 'En el examen' : 'Cuando practicas'
           const ir = (paso: number) => setAbierta({ tipo: t.tipo, indice: (indice + paso + total) % total })
+          const flecha = (paso: number, clase: string) => (
+            <button
+              key={paso}
+              type="button"
+              onClick={() => ir(paso)}
+              aria-label={paso < 0 ? 'Recomendación anterior' : 'Recomendación siguiente'}
+              className={cn('grid size-12 place-items-center rounded-full bg-white text-marino-800 shadow-[0_8px_20px_-6px_rgb(0_0_0/0.6)] transition-transform hover:scale-105 active:scale-95', clase)}
+            >
+              {paso < 0 ? <ChevronLeft className="size-7" aria-hidden="true" /> : <ChevronRight className="size-7" aria-hidden="true" />}
+            </button>
+          )
           return <div
+            className="max-h-[92dvh] overflow-y-auto rounded-[inherit]"
             onKeyDown={e => {
               if (e.key === 'ArrowRight') { e.preventDefault(); ir(1) }
               if (e.key === 'ArrowLeft') { e.preventDefault(); ir(-1) }
             }}
           >
             <div className="relative">
-              <Ilustracion key={r.titulo} icono={r.icono} colores={COLORES_DIBUJO[t.tipo]} />
-              {[-1, 1].map(paso => (
-                <button
-                  key={paso}
-                  type="button"
-                  onClick={() => ir(paso)}
-                  aria-label={paso < 0 ? 'Recomendación anterior' : 'Recomendación siguiente'}
-                  className={cn('absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-marino-800 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] transition-transform hover:scale-105 active:scale-95', paso < 0 ? 'left-3' : 'right-3')}
-                >
-                  {paso < 0 ? <ChevronLeft className="size-6" aria-hidden="true" /> : <ChevronRight className="size-6" aria-hidden="true" />}
-                </button>
-              ))}
+              <Ilustracion key={r.titulo} icono={r.icono} colores={(enExamen ? COLORES_DIBUJO_EXAMEN : COLORES_DIBUJO)[t.tipo]} />
             </div>
-            <div className="flex justify-center gap-1.5 pt-3" aria-hidden="true">
-              {todas.map((x, n) => (
-                <span key={x.titulo} className={cn('h-2 rounded-full transition-all', n === indice ? cn('w-5', t.barra) : 'w-2 bg-borde-fuerte')} />
-              ))}
+            {flecha(-1, 'absolute top-1/2 -left-16 hidden -translate-y-1/2 sm:grid')}
+            {flecha(1, 'absolute top-1/2 -right-16 hidden -translate-y-1/2 sm:grid')}
+            <div className="flex items-center justify-center gap-3 pt-3">
+              {flecha(-1, 'size-9 sm:hidden')}
+              <div className="flex gap-1.5" aria-hidden="true">
+                {todas.map((x, n) => (
+                  <span key={x.titulo} className={cn('h-2 rounded-full transition-all', n === indice ? cn('w-5', t.barra) : 'w-2 bg-borde-fuerte')} />
+                ))}
+              </div>
+              {flecha(1, 'size-9 sm:hidden')}
             </div>
             <div key={r.titulo} className="animate-entrar space-y-5 px-6 pt-3 pb-6 sm:min-h-[440px] sm:px-7">
               <div>
-                <p className={cn('text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{t.etiqueta} · {momento} · {indice + 1} de {total}</p>
-                <DialogTitle className="mt-1 text-2xl">{r.titulo}</DialogTitle>
+                <p className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase">
+                  <span className={cn('rounded-full px-2.5 py-1', enExamen ? cn(t.barra, 'text-white') : cn(t.fondo, t.texto))}>{momento}</span>
+                  <span className="text-texto-suave">{t.etiqueta} · {indice + 1} de {total}</span>
+                </p>
+                <DialogTitle className="mt-2 text-2xl">{r.titulo}</DialogTitle>
                 <DialogDescription className="mt-2 text-base leading-relaxed text-marino-800">{r.texto}</DialogDescription>
               </div>
               <div>
