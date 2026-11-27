@@ -87,6 +87,7 @@ export function EjercicioPage() {
     setEjercicio(null); setError(null); setNoDisponible(false)
     setSeleccion(null); setConfianza(null); setResultado(null); setSinMas(null); setRetro(null); setInicio(null)
     setBloqueo(null)
+    setMostrarEnunciado(0)
     setToken(uuid())
     api<EjercicioEstudiante>(`/ejercicios/${id}`)
       .then(e => {

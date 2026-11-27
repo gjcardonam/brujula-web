@@ -66,8 +66,11 @@ export function Revision({
   const voz = tipo ? VOZ[tipo] : null
   const IconoVoz = voz?.icono ?? Sparkles
 
+  // Solo reacciona cuando el estudiante pide ver el enunciado, no al montar la revisión.
+  const pedidoAtendido = useRef(abrirEnunciado)
   useEffect(() => {
-    if (!abrirEnunciado) return
+    if (!abrirEnunciado || abrirEnunciado === pedidoAtendido.current) return
+    pedidoAtendido.current = abrirEnunciado
     setEnunciadoAbierto(true)
     if (refEnunciado.current) refEnunciado.current.open = true
     let cancelado = false
