@@ -118,6 +118,20 @@ export function EstadisticasPage() {
 
       <VitrinaDeLogros logros={progreso.logros} />
 
+      <section aria-labelledby="titulo-simulacros" className="tarjeta px-6 py-5">
+        {ultimos.length === 0 ? (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 id="titulo-simulacros" className="text-lg font-bold text-marino-800">Simulacros</h2>
+              <p className="text-base text-texto-suave">Aún no has terminado ningún simulacro.</p>
+            </div>
+            <Button asChild variant="contorno" size="sm"><Link to="/simulacros">Hacer un simulacro</Link></Button>
+          </div>
+        ) : (
+          <EvolucionDeSimulacros puntos={ultimos} />
+        )}
+      </section>
+
       {catalogos.componentes.length > 0 && (
         <Seccion id="titulo-mapa" titulo="Componente y competencia">
           <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
@@ -128,16 +142,6 @@ export function EstadisticasPage() {
         <ComoRespondes datos={progreso.confianza} />
       </Seccion>
 
-      <Seccion id="titulo-simulacros" titulo="Simulacros">
-        {ultimos.length === 0 ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-base text-texto-suave">Aún no has terminado ningún simulacro.</p>
-            <Button asChild variant="contorno" size="sm"><Link to="/simulacros">Hacer un simulacro</Link></Button>
-          </div>
-        ) : (
-          <EvolucionDeSimulacros puntos={ultimos} />
-        )}
-      </Seccion>
 
 
 

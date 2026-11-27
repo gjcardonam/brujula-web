@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Minus, TrendingDown, TrendingUp } from 'lucide-react'
+import { cn } from 'cn'
 import type { Progreso } from '@/api/types'
 import { fecha, porcentaje } from '@/utils/formato'
 
@@ -22,7 +24,7 @@ export function EvolucionDeSimulacros({ puntos }: { puntos: Progreso['simulacros
     return () => observador.disconnect()
   }, [])
   const alto = 240
-  const margen = { izq: 40, der: 30, arr: 44, aba: 20 }
+  const margen = { izq: 40, der: 30, arr: 56, aba: 20 }
   const x = (i: number) => margen.izq + (puntos.length === 1 ? (ancho - margen.izq - margen.der) / 2
     : (i * (ancho - margen.izq - margen.der)) / (puntos.length - 1))
   const y = (v: number) => margen.arr + ((100 - v) * (alto - margen.arr - margen.aba)) / 100
@@ -33,23 +35,34 @@ export function EvolucionDeSimulacros({ puntos }: { puntos: Progreso['simulacros
   const punto = activo === null ? null : puntos[activo]
   const ultimo = puntos[puntos.length - 1]
   const mejor = puntos.reduce((a, b) => (b.porcentaje > a.porcentaje ? b : a))
-  const promedio = puntos.reduce((a, b) => a + b.porcentaje, 0) / puntos.length
+  const cambio = puntos.length > 1 ? ultimo.porcentaje - puntos[puntos.length - 2].porcentaje : null
   const indiceMejor = puntos.indexOf(mejor)
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2.5">
-        {[
-          { etiqueta: 'Último', valor: porcentaje(ultimo.porcentaje) },
-          { etiqueta: 'Mejor', valor: porcentaje(mejor.porcentaje) },
-          { etiqueta: 'Promedio', valor: porcentaje(promedio) },
-          { etiqueta: 'Simulacros', valor: String(puntos.length) },
-        ].map(c => (
-          <span key={c.etiqueta} className="inline-flex items-baseline gap-2 rounded-full bg-violeta-50 px-4 py-2">
-            <span className="text-xs font-bold text-violeta-700">{c.etiqueta}</span>
-            <span className="font-titular text-base font-bold text-marino-800">{c.valor}</span>
-          </span>
-        ))}
+      <div className="flex items-start justify-between gap-4">
+        <h2 id="titulo-simulacros" className="text-lg font-bold text-marino-800">Simulacros</h2>
+        <div className="text-right">
+          <p className="text-xs font-bold text-texto-suave">Último resultado</p>
+          <p className="flex items-center justify-end gap-2">
+            {cambio !== null && (
+              <span
+                className={cn(
+                  'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold',
+                  cambio > 0 ? 'bg-exito-50 text-exito-700' : cambio < 0 ? 'bg-error-50 text-error-700' : 'bg-hueso text-texto-suave',
+                )}
+                title="Frente al simulacro anterior"
+              >
+                {cambio > 0 ? <TrendingUp className="size-3.5" aria-hidden="true" />
+                  : cambio < 0 ? <TrendingDown className="size-3.5" aria-hidden="true" />
+                    : <Minus className="size-3.5" aria-hidden="true" />}
+                {cambio > 0 ? '+' : ''}{Math.round(cambio)}
+                <span className="sr-only"> puntos frente al anterior</span>
+              </span>
+            )}
+            <span className="font-titular text-4xl leading-none font-bold text-marino-800">{cifra(ultimo.porcentaje)}</span>
+          </p>
+        </div>
       </div>
       <div ref={contenedor} className="relative">
         <svg viewBox={`0 0 ${ancho} ${alto}`} width={ancho} height={alto} className="block max-w-full" role="img"
@@ -91,7 +104,7 @@ export function EvolucionDeSimulacros({ puntos }: { puntos: Progreso['simulacros
                   stroke="var(--color-ambar-700)" strokeWidth="1.5" strokeLinejoin="round" />
               )}
               {(i === puntos.length - 1 || i === indiceMejor) && activo !== i && (
-                <text x={x(i) + (i === indiceMejor ? 26 : 0)} y={y(p.porcentaje) - (i === indiceMejor ? 26 : 20)} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--color-marino-800)">
+                <text x={x(i)} y={y(p.porcentaje) - (i === indiceMejor ? 44 : 20)} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--color-marino-800)">
                   {cifra(p.porcentaje)}
                 </text>
               )}
