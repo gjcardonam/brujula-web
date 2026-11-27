@@ -160,8 +160,6 @@ export function TiposDeError() {
               const ordenados = [...TIPOS].sort((a, b) => (datos.distribucion.find(d => d.tipo === b.tipo)?.cantidad ?? 0) - (datos.distribucion.find(d => d.tipo === a.tipo)?.cantidad ?? 0))
               const masFrecuente = (datos.distribucion.find(d => d.tipo === ordenados[0].tipo)?.cantidad ?? 0) > 0 ? ordenados[0].tipo : null
               const activo = TIPOS.find(t => t.tipo === elegido) ?? ordenados[0]
-              const datoActivo = datos.distribucion.find(d => d.tipo === activo.tipo)
-              const IconoActivo = activo.icono
               return (
                 <div className="overflow-hidden rounded-panel bg-superficie shadow-[0_18px_40px_-24px_rgb(0_0_0/0.6)] lg:grid lg:grid-cols-[320px_1fr]">
                   <div role="tablist" aria-label="Tipos de error" className="flex bg-hueso lg:flex-col">
@@ -200,37 +198,53 @@ export function TiposDeError() {
                     })}
                   </div>
 
-                  <div id="panel-tipo-error" role="tabpanel" aria-labelledby={`pestana-${activo.etiqueta}`} className="flex flex-col">
-                    <div className="px-6 pt-6 sm:px-8 sm:pt-7">
-                      <div className="flex items-center gap-3">
-                        <span className={cn('grid size-12 place-items-center rounded-full', activo.fondo, activo.texto)}><IconoActivo className="size-6" aria-hidden="true" /></span>
-                        <div>
-                          <h3 className={cn('font-titular text-3xl font-bold', activo.texto)}>{activo.etiqueta}</h3>
-                          <p className="text-sm text-texto-suave">{activo.significa} Te ha pasado {datoActivo?.cantidad ?? 0} {(datoActivo?.cantidad ?? 0) === 1 ? 'vez' : 'veces'}.</p>
+                  <div className="grid">
+                    {ordenados.map(t => {
+                      const visible = activo.tipo === t.tipo
+                      const IconoT = t.icono
+                      const dato = datos.distribucion.find(x => x.tipo === t.tipo)
+                      return (
+                        <div
+                          key={t.tipo}
+                          id={visible ? 'panel-tipo-error' : undefined}
+                          role="tabpanel"
+                          aria-labelledby={`pestana-${t.etiqueta}`}
+                          aria-hidden={!visible}
+                          className={cn('flex flex-col [grid-area:1/1]', !visible && 'invisible')}
+                        >
+                          <div className="px-6 pt-6 sm:px-8 sm:pt-7">
+                            <div className="flex items-center gap-3">
+                              <span className={cn('grid size-12 place-items-center rounded-full', t.fondo, t.texto)}><IconoT className="size-6" aria-hidden="true" /></span>
+                              <div>
+                                <h3 className={cn('font-titular text-3xl font-bold', t.texto)}>{t.etiqueta}</h3>
+                                <p className="text-sm text-texto-suave">{t.significa} Te ha pasado {dato?.cantidad ?? 0} {(dato?.cantidad ?? 0) === 1 ? 'vez' : 'veces'}.</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="grid flex-1 gap-6 px-6 pt-6 pb-7 sm:px-8 xl:grid-cols-2">
+                            {([['practica', 'Cuando practicas'], ['examen', 'En el examen']] as const).map(([clave, nombre]) => (
+                              <section key={clave}>
+                                <h4 className={cn('mb-3 text-xs font-bold tracking-[0.08em] uppercase', t.texto)}>{nombre}</h4>
+                                <ul className="space-y-3">
+                                  {RECOMENDACIONES[t.tipo][clave].map(r => {
+                                    const IconoR = r.icono
+                                    return (
+                                      <li key={r.titulo} className={cn('flex items-start gap-3.5', visible && 'animate-entrar')}>
+                                        <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', t.fondo, t.texto)}><IconoR className="size-5" aria-hidden="true" /></span>
+                                        <span>
+                                          <span className="block text-base font-bold text-marino-800">{r.titulo}</span>
+                                          <span className="block text-sm leading-snug text-texto-suave">{r.texto}</span>
+                                        </span>
+                                      </li>
+                                    )
+                                  })}
+                                </ul>
+                              </section>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div key={activo.tipo} className="grid flex-1 gap-6 px-6 pt-6 pb-7 sm:px-8 xl:grid-cols-2">
-                      {([['practica', 'Cuando practicas'], ['examen', 'En el examen']] as const).map(([clave, nombre]) => (
-                        <section key={clave}>
-                          <h4 className={cn('mb-3 text-xs font-bold tracking-[0.08em] uppercase', activo.texto)}>{nombre}</h4>
-                          <ul className="space-y-3">
-                            {RECOMENDACIONES[activo.tipo][clave].map((r, n) => {
-                              const IconoR = r.icono
-                              return (
-                                <li key={r.titulo} className="flex items-start gap-3.5 animate-entrar" style={{ animationDelay: `${n * 60}ms` }}>
-                                  <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', activo.fondo, activo.texto)}><IconoR className="size-5" aria-hidden="true" /></span>
-                                  <span>
-                                    <span className="block text-base font-bold text-marino-800">{r.titulo}</span>
-                                    <span className="block text-sm leading-snug text-texto-suave">{r.texto}</span>
-                                  </span>
-                                </li>
-                              )
-                            })}
-                          </ul>
-                        </section>
-                      ))}
-                    </div>
+                      )
+                    })}
                   </div>
                 </div>
               )
