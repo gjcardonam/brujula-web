@@ -71,23 +71,51 @@ const COLORES_DIBUJO: Record<string, [string, string, string]> = {
   'Error de ansiedad': ['#ffc56b', '#8a4b06', '#7aa6ff'],
 }
 
-function Ilustracion({ icono: Icono, colores }: { icono: LucideIcon; colores: [string, string, string] }) {
+function Ilustracion({ icono: Icono, colores, examen = false }: { icono: LucideIcon; colores: [string, string, string]; examen?: boolean }) {
   const [claro, oscuro, acento] = colores
   return (
     <div className="relative h-[180px] overflow-hidden" style={{ background: `linear-gradient(140deg, ${claro}, ${oscuro})` }}>
       <svg viewBox="0 0 500 180" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden="true">
-        <circle cx="70" cy="40" r="60" fill="white" opacity="0.10" />
-        <circle cx="440" cy="160" r="90" fill="white" opacity="0.08" />
-        <circle cx="400" cy="38" r="10" fill={acento} />
-        <rect x="95" y="118" width="22" height="22" rx="5" fill="white" opacity="0.35" transform="rotate(18 106 129)" />
-        <polygon points="330,140 348,110 366,140" fill={acento} opacity="0.9" />
-        <path d="M150 52 l6 0 m-3 -3 l0 6" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
-        <path d="M372 92 l8 0 m-4 -4 l0 8" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
-        <path d="M40 150 q30 -26 60 0 t60 0" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.35" />
-        {Array.from({ length: 5 }, (_, i) => <circle key={i} cx={200 + i * 14} cy="150" r="3" fill="white" opacity="0.5" />)}
+        {examen ? (
+          <g>
+            <g transform="translate(34 26) rotate(-8)" opacity="0.9">
+              <rect width="96" height="128" rx="8" fill="white" opacity="0.16" />
+              {[0, 1, 2, 3, 4].map(f => (
+                <g key={f} transform={`translate(14 ${18 + f * 22})`}>
+                  {[0, 1, 2, 3].map(c => (
+                    <circle key={c} cx={c * 20} cy="0" r="6" fill={c === (f * 3 + 1) % 4 ? acento : 'none'} stroke="white" strokeWidth="2" opacity={c === (f * 3 + 1) % 4 ? 1 : 0.5} />
+                  ))}
+                </g>
+              ))}
+            </g>
+            <g transform="translate(410 58)">
+              <circle r="38" fill="white" opacity="0.14" />
+              <circle r="38" fill="none" stroke="white" strokeWidth="3" opacity="0.55" />
+              <path d="M0 -24 V0 L16 10" stroke={acento} strokeWidth="4" strokeLinecap="round" fill="none" />
+              <rect x="-8" y="-50" width="16" height="8" rx="2" fill="white" opacity="0.55" />
+            </g>
+            <path d="M330 150 l10 10 l20 -24" stroke="white" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.6" />
+          </g>
+        ) : (
+          <g>
+            <circle cx="70" cy="40" r="60" fill="white" opacity="0.10" />
+            <circle cx="440" cy="160" r="90" fill="white" opacity="0.08" />
+            <g transform="translate(36 98) rotate(-6)" opacity="0.85">
+              <rect width="110" height="70" rx="6" fill="white" opacity="0.16" />
+              {[0, 1, 2, 3].map(n => <path key={n} d={`M12 ${16 + n * 14} H98`} stroke="white" strokeWidth="2" opacity="0.45" />)}
+            </g>
+            <g transform="translate(372 46) rotate(35)">
+              <rect width="70" height="12" rx="3" fill={acento} />
+              <path d="M70 0 L84 6 L70 12 Z" fill="white" opacity="0.85" />
+              <rect x="-10" width="10" height="12" rx="2" fill="white" opacity="0.6" />
+            </g>
+            <path d="M150 52 l6 0 m-3 -3 l0 6" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+            <path d="M330 150 q20 -18 40 0 t40 0" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.35" />
+          </g>
+        )}
       </svg>
       <div className="absolute inset-0 grid place-items-center">
-        <span className="grid size-24 -rotate-6 place-items-center rounded-[28px] bg-white shadow-[0_14px_30px_-10px_rgb(0_0_0/0.45)]" style={{ color: oscuro }}>
+        <span className={cn('grid size-24 place-items-center rounded-[28px] bg-white shadow-[0_14px_30px_-10px_rgb(0_0_0/0.45)]', examen ? 'rotate-3' : '-rotate-6')} style={{ color: oscuro }}>
           <Icono className="size-12" strokeWidth={2.2} aria-hidden="true" />
         </span>
       </div>
@@ -284,7 +312,6 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
                                           onClick={() => setAbierta({ tipo: t.tipo, indice: (clave === 'practica' ? 0 : RECOMENDACIONES[t.tipo].practica.length) + RECOMENDACIONES[t.tipo][clave].indexOf(r) })}
                                           className="group relative flex w-full items-center gap-3.5 overflow-hidden rounded-control-lg border-2 border-borde bg-superficie p-2 pr-3 text-left transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-marino-200 hover:shadow-[0_6px_14px_-8px_rgb(0_0_0/0.25)]"
                                         >
-                                          {clave === 'examen' && <span aria-hidden="true" className={cn('absolute inset-y-0 left-0 w-1', t.barra)} />}
                                           <span className={cn('grid size-10 shrink-0 place-items-center rounded-control', clave === 'examen' ? cn(t.barra, 'text-white') : cn(t.fondo, t.texto))}><IconoR className="size-5" aria-hidden="true" /></span>
                                           <span className="flex-1 text-base font-bold text-marino-800">{r.titulo}</span>
                                           <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold', clave === 'examen' ? cn(t.barra, 'text-white') : cn(t.fondo, t.texto))}>
@@ -342,7 +369,7 @@ export function TiposDeError({ inicial = null }: { inicial?: ErroresDelEstudiant
             }}
           >
             <div className="relative">
-              <Ilustracion icono={r.icono} colores={(enExamen ? COLORES_DIBUJO_EXAMEN : COLORES_DIBUJO)[t.tipo]} />
+              <Ilustracion icono={r.icono} examen={enExamen} colores={(enExamen ? COLORES_DIBUJO_EXAMEN : COLORES_DIBUJO)[t.tipo]} />
             </div>
             {flecha(-1, 'absolute top-1/2 -left-16 hidden -translate-y-1/2 sm:grid')}
             {flecha(1, 'absolute top-1/2 -right-16 hidden -translate-y-1/2 sm:grid')}
