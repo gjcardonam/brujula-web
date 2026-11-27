@@ -5,7 +5,7 @@ import type { Catalogos, Estadisticas, Item } from '@/api/types'
 import { Aviso } from '@/components/Aviso'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { EvolucionDeSimulacros } from '@/components/Progreso'
-import { ComoRespondes, MapaDeZonas } from '@/components/Resumen'
+import { MapaDeZonas } from '@/components/Resumen'
 import { VitrinaDeLogros } from '@/components/Medallas'
 import { TiposDeError } from '@/components/TiposDeError'
 import { Button } from '@/components/ui/button'
@@ -128,13 +128,6 @@ export function EstadisticasPage() {
           <MapaDeZonas celdas={progreso.mapa} componentes={catalogos.componentes} competencias={catalogos.competencias} />
         </Seccion>
       )}
-
-      <Seccion id="titulo-confianza" titulo="Cómo respondes">
-        <ComoRespondes datos={progreso.confianza} />
-      </Seccion>
-
-
-
 
       <TiposDeError />
     </div>

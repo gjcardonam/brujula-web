@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { BookOpenText, Check, Hourglass, Sparkles, Trophy, TriangleAlert } from 'lucide-react'
+import { Trophy, TriangleAlert } from 'lucide-react'
 import { cn } from 'cn'
-import type { Celda, Item, Progreso } from '@/api/types'
+import type { Celda, Item } from '@/api/types'
 import { IconoComponente, tonoDeComponente } from '@/components/Componente'
 import { porcentaje } from '@/utils/formato'
 
@@ -80,66 +80,6 @@ export function MapaDeZonas({ celdas, componentes, competencias }: {
             }),
           ]
         })}
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------- cómo respondes
-
-const PERFILES = [
-  { clave: 'claro', nombre: 'Lo tienes claro', fila: 'Seguro', col: 'Aciertas', icono: Check, color: 'bg-exito-50 border-exito-200', tinta: 'text-exito-700',
-    texto: 'Cuando dices que estás seguro, aciertas. Sigue así.' },
-  { clave: 'confias', nombre: 'Te confías', fila: 'Seguro', col: 'Fallas', icono: Hourglass, color: 'bg-ocre-50 border-ocre-200', tinta: 'text-ocre-700',
-    texto: 'Muchas veces marcas que estás seguro y la respuesta es otra. Antes de confirmar, revisa por qué descartas las otras opciones.' },
-  { clave: 'sabes', nombre: 'Sabes más de lo que crees', fila: 'Dudando', col: 'Aciertas', icono: Sparkles, color: 'bg-teal-50 border-teal-200', tinta: 'text-teal-700',
-    texto: 'Dudas, pero aciertas. Lee la explicación de esas preguntas para estar seguro la próxima vez.' },
-  { clave: 'aprendiendo', nombre: 'Estás aprendiendo', fila: 'Dudando', col: 'Fallas', icono: BookOpenText, color: 'bg-violeta-50 border-violeta-200', tinta: 'text-violeta-700',
-    texto: 'Dudas y fallas: son temas que todavía estás armando. Lee las explicaciones y practica uno parecido.' },
-] as const
-
-export function ComoRespondes({ datos }: { datos: Progreso['confianza'] }) {
-  const cuentas: Record<string, number> = {
-    claro: datos.seguroCorrectas,
-    confias: datos.seguro - datos.seguroCorrectas,
-    sabes: datos.dudandoCorrectas,
-    aprendiendo: datos.dudando - datos.dudandoCorrectas,
-  }
-  const total = Object.values(cuentas).reduce((a, b) => a + b, 0)
-  const tuyo = total > 0 ? PERFILES.reduce((a, b) => (cuentas[b.clave] > cuentas[a.clave] ? b : a)) : null
-  return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-      <div>
-        {tuyo ? (
-          <>
-            <p className="text-sm font-bold text-texto-suave">Respondes casi siempre así</p>
-            <p className={cn('mt-1 font-titular text-3xl font-bold', tuyo.tinta)}>{tuyo.nombre}</p>
-            <p className="mt-3 text-base leading-relaxed text-marino-800">{tuyo.texto}</p>
-          </>
-        ) : (
-          <p className="text-base text-texto-suave">Cuando marques «Seguro», «Casi seguro», «No sé» o «Adiviné» en tus respuestas, aquí vas a ver cómo respondes.</p>
-        )}
-      </div>
-      <div className="grid grid-cols-[auto_1fr_1fr] gap-2 text-sm">
-        <span />
-        <span className="text-center text-xs font-bold text-texto-suave">Aciertas</span>
-        <span className="text-center text-xs font-bold text-texto-suave">Fallas</span>
-        {(['Seguro', 'Dudando'] as const).map(fila => [
-          <span key={fila} className="self-center pr-1 text-xs font-bold text-texto-suave [writing-mode:vertical-rl] rotate-180">{fila}</span>,
-          ...PERFILES.filter(p => p.fila === fila).map(p => {
-            const Icono = p.icono
-            const esTuyo = tuyo?.clave === p.clave
-            return (
-              <div key={p.clave} className={cn('flex min-h-[110px] flex-col justify-between rounded-[18px] border-2 p-3', p.color, esTuyo && 'ring-4 ring-ambar-500')}>
-                <Icono className={cn('size-5', p.tinta)} strokeWidth={2.5} aria-hidden="true" />
-                <span>
-                  <span className="block font-titular text-2xl font-bold text-marino-800">{cuentas[p.clave]}</span>
-                  <span className="block text-xs leading-tight font-bold text-marino-800">{p.nombre}</span>
-                </span>
-              </div>
-            )
-          }),
-        ])}
-      </div>
     </div>
   )
 }
